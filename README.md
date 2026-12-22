@@ -1,6 +1,7 @@
-# RCM Data Trust Layer
+# RCM Data Trust Console
 
 **Live demo:** https://rcm-data-trust.vercel.app (update after deploy)
+**Code:** https://github.com/YOUR_GITHUB/rcm-data-trust
 
 A working prototype of one problem a healthcare RCM data platform has to solve as it scales: **bad source data getting into denial alerts and AI agent actions.**
 
@@ -13,16 +14,26 @@ An AI revenue-cycle platform pulls data from each customer's EHR (Epic Clarity, 
 - **Intelligence**: signals such as "UnitedHealthcare CO-197 denials are 2.8x baseline this week"
 - **Agents**: automated actions such as appeals, rebills and payer calls
 
-The failure mode that gets worse with scale is **silent bad data**. If 835 remits land 30 hours late, claims look unpaid. Alerts fire for no real reason, and agents call payers about claims that were already paid. One false alert costs the RCM director's trust. One wrong agent action costs payer goodwill and staff time.
+Three things get harder with every new health system: onboarding its data, keeping that data trustworthy, and showing clients value through a data layer they never see as a UI. The failure mode that gets worse with scale is **silent bad data**. If 835 remits land 30 hours late, claims look unpaid. Alerts fire for no real reason, and agents call payers about claims that were already paid. One false alert costs the RCM director's trust. One wrong agent action costs payer goodwill and staff time.
 
 With every new health system that goes live, the number of feeds and the ways they can break both grow.
 
 ## What the prototype shows
 
-1. **Feed health with data contracts.** Each source has a freshness SLA, a completeness floor and a schema version. You can inject four realistic incidents: late ERAs, Epic schema drift, a duplicate 837 batch, and an RPA portal break. For each one the page shows the blast radius and the right platform response.
-2. **Denial signal detector.** It computes a z-score for each payer and CARC code against an 11-week baseline, then ranks anomalies by dollars at risk. Each one comes with a likely root cause, a suggested agent action and its data lineage.
-3. **Trust-aware suppression.** One toggle stops signals from firing on feeds that fail their contract. This is the core idea: **Intelligence and Agents should only act on data that has passed its checks.**
-4. **Canonical claim model.** The ingest → contract → normalize → resolve → serve → feedback flow, plus the core SQL metric.
+Nine connected modules. One scenario switch (a feed incident) ripples through all of them.
+
+| Module | Problem it addresses |
+|---|---|
+| **Overview** | Recoverable dollars split into cleared to act, held by the trust gate, and recovered; where onboarding slows down |
+| **Onboarding** | Scaling to more hospitals: stage tracker per health system (Epic, Cerner, athena, eCW), blockers, and a model of how reusable EHR mapping templates save engineer-days |
+| **Feeds & contracts** | Freshness, completeness and schema contracts on EHR extracts, 837, 835, 277CA, 270/271 and payer portals; four injectable incidents with blast radius and automatic responses |
+| **Claim model** | Source-to-canonical field mapping for Epic Clarity, Oracle Health, X12 835 and athenaOne, with PHI tags and coverage |
+| **Intelligence** | Recommendations, not reports: denial spikes by payer and CARC, with cause, dollar value, action and evidence trail; held when the source feed fails |
+| **Recovery queue** | Denied and stuck claims routed to the cheapest channel (rebill, portal, appeal, voice AI call, human), with expected yield, cost to collect and a trust gate |
+| **Voice AI call** | A simulated payer call showing how the agent uses platform data, with the outcome written back |
+| **Client usage** | Product analytics for a data layer with no UI: API calls, alert action rate, stale-data tickets, most-queried tables |
+| **Governance** | HIPAA-style role and purpose access by field class, plus an audit log of every person and agent read |
+| **Roadmap** | Now/next/later plan, decision log of engineering tradeoffs, and a metrics tree |
 
 ## Product thinking
 
