@@ -5,7 +5,7 @@
 
 An independent concept prototype exploring one problem an AI-native revenue cycle platform has to solve as it scales: **keeping bad source data out of its recommendations and its autonomous actions.**
 
-> This is an outside-in exploration built from public information, as preparation for a product conversation. It is **not affiliated with, endorsed by, or built from any Adonis system**. All data is synthetic — no PHI, no customer data. It borrows the Adonis visual language deliberately, so the ideas are easier to evaluate in context.
+> This is an outside-in exploration built from public information, as preparation for a product conversation. It is **not affiliated with, endorsed by, or built from any Adonis system**. All data is synthetic: no PHI, no customer data. It borrows the Adonis visual language deliberately, so the ideas are easier to evaluate in context.
 
 ---
 
@@ -13,8 +13,8 @@ An independent concept prototype exploring one problem an AI-native revenue cycl
 
 An AI-native RCM platform pulls data from each customer's EHR (Epic Clarity, Oracle Cerner, athenahealth, eClinicalWorks), clearinghouse files (837 claims, 835 remits, 277CA acknowledgements), eligibility (270/271), prior auth and payer portals. It turns that into two products:
 
-- **Intelligence** — recommendations such as "UnitedHealthcare CO-197 denials are 2.8x baseline and the cause is an auth policy change"
-- **Agents** — autonomous actions: rebills, appeals, portal checks and voice AI payer calls
+- **Intelligence**: recommendations such as "UnitedHealthcare CO-197 denials are 2.8x baseline and the cause is an auth policy change"
+- **Agents**: autonomous actions: rebills, appeals, portal checks and voice AI payer calls
 
 Three things get harder with every new health system: onboarding its data, keeping that data trustworthy, and understanding how clients use a layer that has no UI of its own.
 
@@ -26,7 +26,7 @@ The failure mode that scales worst is **silent bad data**. If 835 remits land 31
 
 ## What the prototype demonstrates
 
-Sixteen connected modules in four groups. One scenario switch — a feed incident — ripples through every one of them.
+Sixteen connected modules in four groups. One scenario switch, a feed incident, ripples through every one of them.
 
 ### Orchestration
 
@@ -43,7 +43,7 @@ Sixteen connected modules in four groups. One scenario switch — a feed inciden
 
 | Module | What it addresses |
 |---|---|
-| **Signals** | Recommendations with cause, dollar value, action and evidence — withheld when the feed underneath is breaching |
+| **Signals** | Recommendations with cause, dollar value, action and evidence, withheld when the feed underneath is breaching |
 | **Denial clusters** | Thousands of denials grouped into a handful of fixable root causes; the cluster, not the claim, is the unit a human sees |
 | **Payer drift** | Detecting payer policy changes from the data before a bulletin arrives, with an explicit confidence call |
 
@@ -53,7 +53,7 @@ Sixteen connected modules in four groups. One scenario switch — a feed inciden
 |---|---|
 | **Recovery queue** | Routing each claim to the cheapest channel that can resolve it, gated on data trust |
 | **Voice AI call** | The pre-call data check that refuses to dial on stale data, and structured write-back instead of an unread transcript |
-| **Action ledger** | Every agent action with the data version it relied on, its confidence, and its reversal path — plus an autonomy ladder |
+| **Action ledger** | Every agent action with the data version it relied on, its confidence, and its reversal path, plus an autonomy ladder |
 
 ### Running the platform
 
@@ -88,4 +88,4 @@ Each one is written up with its tension and its cost in the Roadmap module.
 
 ## What I am least sure about
 
-Built from the outside, so the most useful part is probably where it is wrong. The five questions I would most want to test are listed at the bottom of the Roadmap module — the biggest being whether onboarding time is genuinely engineering effort or mostly waiting on the client, because that changes which lever matters.
+Built from the outside, so the most useful part is probably where it is wrong. The five questions I would most want to test are listed at the bottom of the Roadmap module. The biggest is whether onboarding time is genuinely engineering effort or mostly waiting on the client, because that changes which lever matters.
