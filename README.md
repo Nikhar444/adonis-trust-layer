@@ -1,6 +1,6 @@
 # Revenue Rescue: RCM Data Trust Console
 
-**Live demo:** https://rcm-data-trust.vercel.app (update after deploy)
+**Live demo:** https://nikhar444.github.io/rcm-data-trust/
 **Code:** https://github.com/Nikhar444/rcm-data-trust
 
 A working prototype of one problem a healthcare RCM data platform has to solve as it scales: **bad source data getting into denial alerts and AI agent actions.**
