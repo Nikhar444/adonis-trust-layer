@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RCM Data Trust Layer</title>
+<meta name="claude:search" content="An interactive prototype of a healthcare revenue cycle data platform: source feed health with data contracts, a denial signal detector across payers and denial codes, and agent action routing. Clean white report look with a yellow highlight.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6670,#9aa5b0);--line:light-dark(#e3e7eb,#2a3138);--card:light-dark(#f6f8fa,#171d23);--y:#ffd84a;--red:light-dark(#c62828,#ff6b6b);--ok:light-dark(#1b7f4b,#4fd18b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em}h1{font-size:clamp(30px,5vw,48px);font-weight:800}h2{font-size:clamp(24px,3.4vw,34px);font-weight:800}h3{font-size:18px}
+section{padding:40px max(16px,calc(50% - 620px));border-top:1px solid var(--line)}
+p{max-width:70ch}.mut{color:var(--mut);font-size:14px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.on{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;border:0}
+.slab{background:var(--y);color:#101418;padding:22px 24px;border-radius:14px}
+.slab b{font-size:clamp(40px,7vw,64px);line-height:1;display:block}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.nav a{color:inherit;font-weight:700;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none}
+@media(max-width:800px){.hero{grid-template-columns:1fr}}
+</style>
+<section class="hero">
+<div>
+<h1>One bad 835 feed quietly breaks every denial alert and agent downstream</h1>
+<p>A working prototype of the problems a Data Platform PM at Adonis owns: many EHR, clearinghouse and payer sources landing in one canonical claim model, guarded by data contracts, feeding Intelligence (signals) and Agents (actions). Break a feed below and watch the blast radius.</p>
+<div class="nav"><a href="#feeds">Feed health</a><a href="#signals">Denial signals</a><a href="#model">Canonical model</a><a href="https://github.com/YOUR_GITHUB/rcm-data-trust">Code</a></div>
+</div>
+<div class="slab"><span>Dollars at risk flagged this week</span><b id="heroUsd">–</b><span id="heroSub">across payer × denial code anomalies</span></div>
+</section>
+
+<style>
+.feeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:16px}
+.feed{background:var(--card);border-radius:12px;padding:14px 16px;border:2px solid transparent}
+.feed.bad{border-color:var(--red)}
+.feed h3{display:flex;justify-content:space-between;gap:8px}.st{font-size:13px;font-weight:700}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:4px 0 8px}.bar i{display:block;height:100%;border-radius:4px;background:var(--ok)}
+.blast{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--card)}
+</style>
+<section id="feeds">
+<h2>Feed health and data contracts</h2>
+<p class="mut">Sample data. Each source has a contract: freshness SLA, completeness floor, schema version. Inject an incident to see what the platform should do.</p>
+<div class="row"><select id="inc" aria-label="Incident"><option value="">No incident</option><option value="era">835 remits 30h late</option><option value="schema">Epic Clarity schema drift (new CARC column)</option><option value="dupe">Clearinghouse resent 837 batch (duplicates)</option><option value="rpa">Payer portal login change, RPA scrapes failing</option></select></div>
+<div class="feeds" id="feedGrid"></div>
+<div class="blast" id="blast"></div>
+</section>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:12px 0}
+.ctl input[type=range]{width:180px;accent-color:#101418}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:700}
+tr.hit td{background:color-mix(in srgb,var(--y) 28%,transparent)}
+tr[data-k]{cursor:pointer}
+.spark{display:flex;gap:2px;align-items:end;height:28px;width:120px}.spark i{flex:1;background:var(--mut);border-radius:1px}.spark i:last-child{background:var(--red)}
+.det{background:var(--card);border-radius:12px;padding:16px;margin-top:14px}
+</style>
+<section id="signals">
+<h2>Denial signal detector</h2>
+<p class="mut">Sample data: 12 weeks of denials per payer × CARC code. Flags a week whose rate sits above the 11-week baseline by more than the threshold (z-score). Click a row for root cause and the agent action.</p>
+<div class="ctl"><label>Z threshold <input type="range" id="z" min="1.5" max="4" step="0.1" value="2.5"> <b id="zv">2.5</b></label><label><input type="checkbox" id="trust"> Suppress signals from unhealthy feeds</label></div>
+<div class="scroll"><table><thead><tr><th>Payer</th><th>CARC</th><th>Trend</th><th>This wk</th><th>Baseline</th><th>z</th><th>$ at risk</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="det" id="det">Select a row.</div>
+</section>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.step{background:var(--card);border-radius:12px;padding:14px}.step b{display:block;font-size:13px;color:var(--mut)}
+pre{background:var(--card);border-radius:12px;padding:14px;font-size:13px;line-height:1.5}
+</style>
+<section id="model">
+<h2>The canonical claim model is the product</h2>
+<p>Every customer has a different EHR, clearinghouse and payer mix. The platform's job is to make one claim lifecycle look identical regardless of source, so Intelligence and Agents are built once.</p>
+<div class="flow">
+<div class="step"><b>Ingest</b>Epic Clarity, Cerner, athena, 837/835 EDI, 277CA, payer portals via RPA, eligibility 270/271</div>
+<div class="step"><b>Contract</b>Freshness, completeness, schema version, PHI tagging, enforced at landing</div>
+<div class="step"><b>Normalize</b>Map to encounter → claim → line → remit → denial → appeal, with CARC/RARC and payer master</div>
+<div class="step"><b>Resolve</b>Match 835 remits to 837 claims (CLP01, payer claim ID), dedupe resubmissions</div>
+<div class="step"><b>Serve</b>Metrics layer (dbt/SQLMesh on Snowflake), alert features, agent work queues, APIs</div>
+<div class="step"><b>Feedback</b>Agent outcomes (appeal won, rebilled) written back as labels</div>
+</div>
+<pre id="sql">-- Core health metric every customer gets: denial rate by payer & code, net of duplicates
+select payer_id, carc, date_trunc('week', remit_date) wk,
+       count(distinct claim_key) filter (where is_denied)   / count(distinct claim_key) as denial_rate,
+       sum(billed_amt)            filter (where is_denied)   as usd_at_risk
+from canonical.claim_remit   -- one row per claim × adjudication, 837⇄835 matched
+where feed_health_ok          -- signals never fire on data that failed its contract
+group by 1,2,3;</pre>
+</section>
+
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const feeds=[
+{id:'epic',n:'Epic Clarity extract',sla:'24h',fresh:6,comp:99.2},
+{id:'cerner',n:'Cerner Millennium',sla:'24h',fresh:9,comp:98.7},
+{id:'ch837',n:'Clearinghouse 837',sla:'12h',fresh:3,comp:99.8},
+{id:'era',n:'835 remits (ERA)',sla:'24h',fresh:5,comp:99.5},
+{id:'rpa',n:'Payer portal RPA',sla:'48h',fresh:14,comp:96.1},
+{id:'elig',n:'Eligibility 270/271',sla:'6h',fresh:1,comp:99.9}];
+const incidents={
+era:{f:'era',fresh:30,comp:61,msg:'835s are late, so claims look unpaid. Naive pipelines would fire a spike of "no response" alerts and send agents to call payers about claims already paid.',fix:['Contract breach pages the on-call data engineer and marks remit-dependent metrics stale','Suppress denial and A/R aging signals for affected payers until backfill','Pause agent follow-up queues that key off missing remits','Customer banner in Intelligence: "Remits delayed, figures as of Tue"'],hit:['Denial signals','A/R aging','Agent follow-ups']},
+schema:{f:'epic',fresh:6,comp:99,msg:'A new column shifts CARC mapping. Loads succeed, but codes land in the wrong field: silent corruption, the worst kind.',fix:['Schema contract rejects unversioned changes at landing','Quarantine batch, keep serving last good snapshot','Auto-open mapping ticket with diff for implementations','Add a distribution check: CARC mix shifting >20% overnight fails the batch'],hit:['Denial root cause','Agent appeal routing']},
+dupe:{f:'ch837',fresh:3,comp:100,msg:'Resent batch doubles claim counts. Denial rate looks flat but dollar totals double.',fix:['Idempotent load keyed on claim control number + frequency code','Uniqueness test on claim_key blocks publish','Reconcile counts vs clearinghouse 999 acks'],hit:['$ at risk','Billing KPIs']},
+rpa:{f:'rpa',fresh:60,comp:40,msg:'Portal login flow changed; status scrapes fail for one payer. Agents keep retrying and burn bot capacity.',fix:['Circuit breaker per payer portal after N failures','Fall back to 276/277 status API where available','Route to human queue with reason code','Track portal change frequency per payer as a platform KPI'],hit:['Claim status','Agent capacity']}};
+const fmt=n=>'$'+(n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n/1e3)+'K');
+let inc='';
+function drawFeeds(){
+const I=incidents[inc];
+$('#feedGrid').innerHTML=feeds.map(f=>{const bad=I&&I.f===f.id;const fr=bad?I.fresh:f.fresh,c=bad?I.comp:f.comp;const sla=parseInt(f.sla);
+return `<div class="feed ${bad?'bad':''}"><h3>${f.n}<span class="st" style="color:var(${bad?'--red':'--ok'})">${bad?'Contract breached':'Healthy'}</span></h3>
+<div class="mut">Freshness ${fr}h of ${f.sla} SLA</div><div class="bar"><i style="width:${Math.min(100,fr/sla*100)}%;background:var(${fr>sla?'--red':'--ok'})"></i></div>
+<div class="mut">Completeness ${c}%</div><div class="bar"><i style="width:${c}%;background:var(${c<95?'--red':'--ok'})"></i></div></div>`}).join('');
+$('#blast').innerHTML=I?`<h3>Blast radius: ${I.hit.join(', ')}</h3><p>${I.msg}</p><b>What the platform should do</b><ul>${I.fix.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<b>All contracts passing.</b> <span class="mut">Pick an incident above.</span>';
+drawSig()}
+// signals
+const payers=['UnitedHealthcare','Aetna','BCBS','Cigna','Medicare','Humana'];
+const carcs=[['CO-197','Precert/auth absent','Auth agent: check portal for auth on file, attach and resubmit','Front-end: auth workflow at scheduling'],['CO-16','Missing info','Rebill agent: pull missing field from EHR, correct and resubmit','Charge capture edit'],['CO-50','Not medically necessary','Appeal agent: draft appeal with clinical notes','Payer policy change watch'],['CO-29','Timely filing','Human review: proof of timely filing','Billing lag in 837 feed'],['CO-252','Attachment required','Attachment agent: send records via portal','Payer added attachment rule'],['CO-4','Modifier mismatch','Coding queue with suggested modifier','Coding rule drift']];
+let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const rows=[];payers.forEach((p,pi)=>carcs.forEach((c,ci)=>{if(r()<.45)return;const base=20+r()*80;const w=Array.from({length:12},()=>Math.round(base+(r()-.5)*base*.3));
+if((pi+ci)%5===0)w[11]=Math.round(base*(1.6+r()*.8));rows.push({p,c,w,src:ci===3?'ch837':(pi===4?'era':'epic'),amt:900+r()*2600})}));
+rows.forEach(o=>{const b=o.w.slice(0,11),m=b.reduce((a,x)=>a+x,0)/11,sd=Math.sqrt(b.reduce((a,x)=>a+(x-m)**2,0)/11)||1;o.m=m;o.z=(o.w[11]-m)/sd;o.usd=Math.max(0,o.w[11]-m)*o.amt});
+let sel=null;
+function drawSig(){
+const z=+$('#z').value;$('#zv').textContent=z;const tr=$('#trust').checked;const I=incidents[inc];
+const list=[...rows].sort((a,b)=>b.z-a.z);let tot=0,n=0;
+$('#tb').innerHTML=list.slice(0,14).map((o,i)=>{const sup=tr&&I&&I.f===o.src;const hit=o.z>=z&&!sup;if(hit){tot+=o.usd;n++}const mx=Math.max(...o.w);
+return `<tr data-k="${rows.indexOf(o)}" class="${hit?'hit':''}" tabindex="0"><td>${o.p}</td><td>${o.c[0]}</td><td><span class="spark">${o.w.map(x=>`<i style="height:${x/mx*100}%"></i>`).join('')}</span></td><td>${o.w[11]}</td><td>${o.m.toFixed(0)}</td><td>${o.z.toFixed(1)}${sup?' (suppressed)':''}</td><td>${fmt(o.usd)}</td></tr>`}).join('');
+$('#heroUsd').textContent=fmt(tot);$('#heroSub').textContent=`${n} payer × denial code anomalies above z ${z}`;
+$('#tb').querySelectorAll('tr').forEach(t=>{const f=()=>{sel=+t.dataset.k;det()};t.onclick=f;t.onkeydown=e=>{if(e.key==='Enter')f()}});det()}
+function det(){if(sel==null)return;const o=rows[sel];const sfeed=feeds.find(f=>f.id===o.src).n;const bad=incidents[inc]&&incidents[inc].f===o.src;
+$('#det').innerHTML=`<h3>${o.p} · ${o.c[0]} ${o.c[1]}</h3><p>${o.w[11]} denials this week vs ${o.m.toFixed(0)} baseline (z ${o.z.toFixed(1)}), about ${fmt(o.usd)} billed at risk.</p>
+<ul><li><b>Likely root cause:</b> ${o.c[3]}</li><li><b>Agent action:</b> ${o.c[2]}</li><li><b>Lineage:</b> ${sfeed} → canonical.claim_remit → signal</li>
+<li><b>Data trust:</b> ${bad?'<span style="color:var(--red)">source feed is breaching its contract, do not act yet</span>':'source passing contract'}</li></ul>`}
+$('#inc').onchange=e=>{inc=e.target.value;drawFeeds()};$('#z').oninput=drawSig;$('#trust').onchange=drawSig;
+sel=rows.indexOf([...rows].sort((a,b)=>b.z-a.z)[0]);drawFeeds();
+}
+</script>
+<footer style="padding:24px 16px;text-align:center" class="mut">Prototype by Nikhar Jain · sample data only, no PHI · <a href="https://nikharjain.com">nikharjain.com</a></footer>
+</body></html>
