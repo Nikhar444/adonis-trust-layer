@@ -1,4 +1,4 @@
-# RCM Data Trust Console
+# Revenue Rescue: RCM Data Trust Console
 
 **Live demo:** https://rcm-data-trust.vercel.app (update after deploy)
 **Code:** https://github.com/YOUR_GITHUB/rcm-data-trust
@@ -17,6 +17,18 @@ An AI revenue-cycle platform pulls data from each customer's EHR (Epic Clarity, 
 Three things get harder with every new health system: onboarding its data, keeping that data trustworthy, and showing clients value through a data layer they never see as a UI. The failure mode that gets worse with scale is **silent bad data**. If 835 remits land 30 hours late, claims look unpaid. Alerts fire for no real reason, and agents call payers about claims that were already paid. One false alert costs the RCM director's trust. One wrong agent action costs payer goodwill and staff time.
 
 With every new health system that goes live, the number of feeds and the ways they can break both grow.
+
+## Play it: Revenue Rescue
+
+A 12-week simulation of running an RCM data platform. Each week brings denied claims from live health systems and, sometimes, a broken feed. You have:
+
+- **Engineering points** to fix incidents, ship platform investments (trust gate, schema contracts, idempotent loads, Epic templates, payer master, outcome loop) and onboard new clients
+- **Agent capacity** to route claims to rebill, portal, voice AI, appeal or human review
+- **Stakeholder decisions** in weeks 3, 6 and 9 (a sales go-live promise, headcount vs. agent capacity, a one-off CFO report)
+
+The trap: claims from a broken feed. Working them means an agent acts on bad data, and client trust drops. Scoring rewards recovered dollars, trust and clients live, and penalizes bad actions and missed filing deadlines. You earn levels, achievements and a local leaderboard.
+
+## Explore the modules
 
 ## What the prototype shows
 
@@ -64,7 +76,7 @@ Nine connected modules. One scenario switch (a feed incident) ripples through al
 
 ## Tech
 
-One static HTML file, vanilla JS, no build step, no dependencies. It deploys to Vercel as-is.
+One static HTML file, vanilla JS, no build step, no dependencies. The visual language (Inter, deep teal, teal gradient) is inspired by the company it was built for; it is a concept, not an official product. It deploys to Vercel as-is.
 
 ```bash
 # run locally
