@@ -1,92 +1,91 @@
-# Revenue Rescue: RCM Data Trust Console
+# RCM Data Trust Layer
 
-**Live demo:** https://nikhar444.github.io/rcm-data-trust/
-**Code:** https://github.com/Nikhar444/rcm-data-trust
+**Live demo:** https://nikhar444.github.io/adonis-trust-layer/
+**Built by:** [Nikhar Jain](https://nikharjain.com)
 
-A working prototype of one problem a healthcare RCM data platform has to solve as it scales: **bad source data getting into denial alerts and AI agent actions.**
+An independent concept prototype exploring one problem an AI-native revenue cycle platform has to solve as it scales: **keeping bad source data out of its recommendations and its autonomous actions.**
 
-Built by Nikhar Jain as a product exploration. All data is synthetic. No PHI.
+> This is an outside-in exploration built from public information, as preparation for a product conversation. It is **not affiliated with, endorsed by, or built from any Adonis system**. All data is synthetic — no PHI, no customer data. It borrows the Adonis visual language deliberately, so the ideas are easier to evaluate in context.
 
-## The problem
+---
 
-An AI revenue-cycle platform pulls data from each customer's EHR (Epic Clarity, Cerner, athena), clearinghouse files (837 claims, 835 remits, 277CA acks), eligibility (270/271) and payer portals. It turns that into:
+## The problem it explores
 
-- **Intelligence**: signals such as "UnitedHealthcare CO-197 denials are 2.8x baseline this week"
-- **Agents**: automated actions such as appeals, rebills and payer calls
+An AI-native RCM platform pulls data from each customer's EHR (Epic Clarity, Oracle Cerner, athenahealth, eClinicalWorks), clearinghouse files (837 claims, 835 remits, 277CA acknowledgements), eligibility (270/271), prior auth and payer portals. It turns that into two products:
 
-Three things get harder with every new health system: onboarding its data, keeping that data trustworthy, and showing clients value through a data layer they never see as a UI. The failure mode that gets worse with scale is **silent bad data**. If 835 remits land 30 hours late, claims look unpaid. Alerts fire for no real reason, and agents call payers about claims that were already paid. One false alert costs the RCM director's trust. One wrong agent action costs payer goodwill and staff time.
+- **Intelligence** — recommendations such as "UnitedHealthcare CO-197 denials are 2.8x baseline and the cause is an auth policy change"
+- **Agents** — autonomous actions: rebills, appeals, portal checks and voice AI payer calls
 
-With every new health system that goes live, the number of feeds and the ways they can break both grow.
+Three things get harder with every new health system: onboarding its data, keeping that data trustworthy, and understanding how clients use a layer that has no UI of its own.
 
-## Play it: Revenue Rescue
+The failure mode that scales worst is **silent bad data**. If 835 remits land 31 hours late, paid claims look unpaid. Alerts fire for nothing. An agent calls a payer about a claim that was already settled. One false alert costs an RCM director's trust; one wrong agent action costs payer goodwill. Both compound with every new client and every new feed.
 
-A 12-week simulation of running an RCM data platform. Each week brings denied claims from live health systems and, sometimes, a broken feed. You have:
+**The thesis:** the layer that decides *whether a signal is safe to show and an agent is safe to act on* is the thing that has to exist before autonomy is a good idea.
 
-- **Engineering points** to fix incidents, ship platform investments (trust gate, schema contracts, idempotent loads, Epic templates, payer master, outcome loop) and onboard new clients
-- **Agent capacity** to route claims to rebill, portal, voice AI, appeal or human review
-- **Stakeholder decisions** in weeks 3, 6 and 9 (a sales go-live promise, headcount vs. agent capacity, a one-off CFO report)
+---
 
-The trap: claims from a broken feed. Working them means an agent acts on bad data, and client trust drops. Scoring rewards recovered dollars, trust and clients live, and penalizes bad actions and missed filing deadlines. You earn levels, achievements and a local leaderboard.
+## What the prototype demonstrates
 
-## Explore the modules
+Sixteen connected modules in four groups. One scenario switch — a feed incident — ripples through every one of them.
 
-## What the prototype shows
+### Orchestration
 
-Nine connected modules. One scenario switch (a feed incident) ripples through all of them.
-
-| Module | Problem it addresses |
+| Module | What it addresses |
 |---|---|
-| **Overview** | Recoverable dollars split into cleared to act, held by the trust gate, and recovered; where onboarding slows down |
-| **Onboarding** | Scaling to more hospitals: stage tracker per health system (Epic, Cerner, athena, eCW), blockers, and a model of how reusable EHR mapping templates save engineer-days |
-| **Feeds & contracts** | Freshness, completeness and schema contracts on EHR extracts, 837, 835, 277CA, 270/271 and payer portals; four injectable incidents with blast radius and automatic responses |
-| **Claim model** | Source-to-canonical field mapping for Epic Clarity, Oracle Health, X12 835 and athenaOne, with PHI tags and coverage |
-| **Intelligence** | Recommendations, not reports: denial spikes by payer and CARC, with cause, dollar value, action and evidence trail; held when the source feed fails |
-| **Recovery queue** | Denied and stuck claims routed to the cheapest channel (rebill, portal, appeal, voice AI call, human), with expected yield, cost to collect and a trust gate |
-| **Voice AI call** | A simulated payer call showing how the agent uses platform data, with the outcome written back |
-| **Client usage** | Product analytics for a data layer with no UI: API calls, alert action rate, stale-data tickets, most-queried tables |
-| **Governance** | HIPAA-style role and purpose access by field class, plus an audit log of every person and agent read |
-| **Roadmap** | Now/next/later plan, decision log of engineering tradeoffs, and a metrics tree |
+| **Control tower** | Recoverable dollars split into cleared, held and recovered; what the trust gate stopped and why |
+| **Onboarding** | Stage tracker per health system, plus a model of when a reusable EHR mapping template actually pays for itself |
+| **Connector catalogue** | Each EHR and clearinghouse as its own integration problem: auth, cadence ceilings, backfill depth, failure modes, capability gaps |
+| **Data contracts** | Freshness SLA, completeness floor, schema version and PHI tags per feed, with the machine-readable spec and 90 days of breach history |
+| **Canonical claim model** | Field-level mapping from four source systems into eleven entities, and what each unmapped field blocks downstream |
+| **Lineage** | Source → landing → contract check → canonical → signal → agent decision → payer action, with blast radius |
 
-## Product thinking
+### Intelligence
 
-**Who it serves**
-- Internal: Intelligence and Agents teams, implementations, data engineering on-call
-- External: RCM directors and denial analysts, who need numbers they can trust
-
-**North-star metric:** time from contract signature to a customer's first trusted insight.
-
-**Supporting metrics**
-| Metric | Why |
+| Module | What it addresses |
 |---|---|
-| % of feeds meeting SLA | Platform reliability |
-| Incidents caught before the customer notices | Trust |
-| % of claims fully mapped to the canonical model | Coverage |
-| Agent actions taken on failing data | Should be zero |
-| Onboarding days per new health system | Scale and unit economics |
+| **Signals** | Recommendations with cause, dollar value, action and evidence — withheld when the feed underneath is breaching |
+| **Denial clusters** | Thousands of denials grouped into a handful of fixable root causes; the cluster, not the claim, is the unit a human sees |
+| **Payer drift** | Detecting payer policy changes from the data before a bulletin arrives, with an explicit confidence call |
 
-**Roadmap sketch**
-- **Now:** contracts on the top 3 feeds (835, 837, EHR extract), suppression flag consumed by Agents queues
-- **Next:** reusable mapping library per EHR; freshness banner in the customer UI; idempotent loads keyed on claim control number
-- **Later:** agent outcomes (appeal won, rebill paid) written back as labels; contract self-service for implementation teams
+### Agents
 
-**Tradeoffs considered**
-- *Suppress vs. warn:* suppressing protects trust but can hide a real spike. The prototype suppresses only the affected payer–source pairs and shows them as "(suppressed)" so nothing disappears silently.
-- *z-score vs. seasonal model:* a z-score is simple and explainable to customers. A seasonal model (day of week, month-end) is the next step once there's enough history.
-- *Build vs. buy:* buy generic observability; build the RCM-specific contracts and the canonical model, since those are the moat.
+| Module | What it addresses |
+|---|---|
+| **Recovery queue** | Routing each claim to the cheapest channel that can resolve it, gated on data trust |
+| **Voice AI call** | The pre-call data check that refuses to dial on stale data, and structured write-back instead of an unread transcript |
+| **Action ledger** | Every agent action with the data version it relied on, its confidence, and its reversal path — plus an autonomy ladder |
 
-## Tech
+### Running the platform
 
-One static HTML file, vanilla JS, no build step, no dependencies. The visual language (Inter, deep teal, teal gradient) is inspired by the company it was built for; it is a concept, not an official product. It deploys to Vercel as-is.
+| Module | What it addresses |
+|---|---|
+| **Client adoption** | Inferring engagement for a layer with no UI: endpoint consumption, alert acknowledgement, recommendation uptake |
+| **Governance** | PHI tagged at ingestion, role-and-purpose access, minimum necessary enforced in code, full audit of agent reads |
+| **Cost to collect** | Per-channel unit economics and a payback table that sequences the roadmap |
+| **Roadmap** | Now / next / deliberately deferred, a decision log of tradeoffs, and a metrics tree under one north star |
+| **Simulation** | Twelve weeks of running the platform under time pressure, where working a claim on a breaching feed looks productive and costs trust |
 
-```bash
-# run locally
-npx serve .
-```
+---
 
-## Deploy
+## The product calls I would defend
 
-```bash
-git init && git add . && git commit -m "RCM data trust layer prototype"
-gh repo create rcm-data-trust --public --source=. --push
-npx vercel --prod
-```
+- **Hold signals from breaching feeds by default, rather than showing a warning banner.** A banner moves the judgement onto the client. If we are not confident enough to act on a number, we should not ask them to be.
+- **Measure days to first trusted insight, not pipeline uptime.** Uptime can be 99.9% while a client waits eleven weeks for anything useful.
+- **Voice AI keeps a hard pre-call gate even though it blocks calls that would probably have been fine.** A call cannot be unmade; the asymmetry is not close.
+- **Defer cross-client benchmarking** until de-identification has an expert determination, despite it being the most requested feature.
+- **Build the EHR mapping template before the client that needs it**, and take the schedule hit with sales.
+
+Each one is written up with its tension and its cost in the Roadmap module.
+
+---
+
+## Notes on construction
+
+- Single file, no build step, no dependencies. Open `index.html` in a browser.
+- Deterministic seeded data, so figures are stable between loads.
+- Chart palette validated for colour-vision deficiency, lightness band, chroma floor and contrast rather than chosen by eye; brand hues were adjusted where the raw tokens failed those checks.
+- Keyboard navigable, respects `prefers-reduced-motion`, and readable down to 375px.
+
+## What I am least sure about
+
+Built from the outside, so the most useful part is probably where it is wrong. The five questions I would most want to test are listed at the bottom of the Roadmap module — the biggest being whether onboarding time is genuinely engineering effort or mostly waiting on the client, because that changes which lever matters.

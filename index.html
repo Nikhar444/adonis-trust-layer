@@ -1,333 +1,1538 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Revenue Rescue: RCM Data Trust Console</title>
-<meta name="claude:search" content="A playable 12-week simulation of running a healthcare revenue cycle data platform: resolve feed incidents, route denied claims to rebill, appeal, portal or voice AI channels, invest engineering points in platform upgrades, onboard health systems and make roadmap tradeoffs while keeping client trust. Includes explorable modules for onboarding, data contracts, claim mapping, intelligence, recovery, client usage, governance and roadmap. Clean white and deep teal console with a teal gradient hero.">
+<title>RCM Data Trust Layer — a concept prototype for Adonis</title>
+<meta name="description" content="An independent concept prototype of a data trust layer for AI-native revenue cycle management: onboarding, data contracts, canonical claim model, lineage, intelligence, recovery agents, governance and unit economics. Built by Nikhar Jain. Synthetic data, not affiliated with Adonis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#061e25);--ink:light-dark(#0d0d12,#e8f1f2);--head:light-dark(#042f3a,#e8f6f5);--mut:light-dark(#4f5a63,#9db3b6);--line:light-dark(#e3e7ef,#1c3d46);--soft:light-dark(#f6f8fa,#0b2b33);--btn:light-dark(#074141,#109693);--acc:#109693;--red:light-dark(#c4302b,#ff7a6e);--ok:light-dark(#11806b,#4fd1b0);--amb:light-dark(#a35f00,#ffbd59);--gold:#f2b84b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ---- Adonis design tokens (adonis.io) ---- */
+:root{
+ --green:#074141; --dark:#042f3a; --accent:#0a5152; --lighter:#196061; --lp:#094745;
+ --lgreen:#e4ffea; --lyellow:#f7f4be; --byellow:#edd642; --tertiary:#dcff79;
+ --petrichor:#67cbcd; --givry:#e5d3b3; --sgrey:#e3e7ef;
+ --n25:#f6f8fa; --n50:#eceff3; --n100:#dfe1e7; --n200:#c1c7d0; --n300:#a4acb9;
+ --n400:#818898; --n500:#666d80; --n600:#36394a; --n900:#0d0d12;
+ /* semantic */
+ --bg:#fff; --surface:var(--n25); --line:var(--n100); --ink:var(--n900); --mut:var(--n500); --head:var(--dark);
+ --pass:#0a6b53; --passbg:#e4ffea; --warn:#8a5a00; --warnbg:#fdf4dd; --fail:#a81f1a; --failbg:#fbeae9;
+ --hold:#4a3d8f; --holdbg:#eceaf9;
+ /* validated categorical series (see README: palette validated w/ dataviz six checks) */
+ --s1:#008f89; --s2:#f47230; --s3:#2f6fd0; --s4:#c08a00; --s5:#b4477f; --s6:#5a8a00;
+ --r:4px; --rl:8px;
+ --maxw:1240px;
+}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{color:var(--head);font-weight:500;line-height:1.08;margin:0 0 .4em;letter-spacing:-.01em}h1{font-size:clamp(32px,5vw,56px)}h2{font-size:clamp(24px,3.2vw,36px)}h3{font-size:17px;font-weight:600}
-p{max-width:72ch;margin:.3em 0 .8em}.mut{color:var(--mut);font-size:14px}
-.eb{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--head);margin-bottom:10px}.eb::before{content:"";width:14px;height:10px;border-radius:7px 7px 2px 2px;background:var(--acc)}
-button,select,input{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;padding:0 16px;white-space:nowrap;border-radius:4px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
-button.pri{background:var(--btn);color:#fff;border-color:var(--btn)}button.ghost{background:transparent;border-color:currentColor}
-button:disabled{opacity:.45;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-select{min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 10px}
-.scroll{overflow-x:auto}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
-.card{background:var(--soft);border-radius:8px;padding:16px;border:1px solid var(--line)}
-.kpi b{display:block;font-size:28px;line-height:1.1;font-weight:600;color:var(--head)}.kpi span{font-size:14px;color:var(--mut)}
-table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
-.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.g{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.r{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}.a{background:color-mix(in srgb,var(--amb) 18%,transparent);color:var(--amb)}.n{background:var(--line);color:var(--mut)}
-.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
-tr.hit td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
-code{font-size:13px;overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4{color:var(--head);font-weight:500;line-height:1.1;margin:0 0 .4em;letter-spacing:-.015em}
+h1{font-size:clamp(34px,5vw,64px);line-height:1.08}
+h2{font-size:clamp(26px,3.4vw,40px)}
+h3{font-size:20px;font-weight:500;letter-spacing:-.01em}
+h4{font-size:15px;font-weight:600;letter-spacing:0;text-transform:uppercase;color:var(--n500);letter-spacing:.06em}
+p{margin:.35em 0 .9em;max-width:74ch}
+a{color:var(--accent)}
+.mut{color:var(--mut);font-size:14px}
+.sm{font-size:13px}
+.eyebrow{display:inline-flex;gap:9px;align-items:center;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:12px}
+.eyebrow svg{width:17px;height:17px;flex:none}
+/* ---- controls ---- */
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:11px 20px;border-radius:var(--r);border:1px solid var(--green);background:transparent;color:var(--green);cursor:pointer;font-size:15px;font-weight:500;white-space:nowrap;transition:background .15s,color .15s}
+button:hover{background:var(--n50)}
+button.pri{background:var(--green);border-color:var(--green);color:#fff}
+button.pri:hover{background:var(--accent)}
+button.cta{background:var(--lyellow);border-color:var(--lyellow);color:var(--dark)}
+button.cta:hover{background:var(--byellow)}
+button.sm{min-height:32px;padding:5px 11px;font-size:13px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.on{background:var(--green);color:#fff}
+select,input[type=text],input[type=search]{min-height:44px;border:1px solid var(--n200);border-radius:var(--r);background:#fff;padding:0 11px;font-size:15px}
+input[type=range]{accent-color:var(--green);min-height:32px}
+label{font-size:14px;color:var(--n600);display:inline-flex;gap:7px;align-items:center}
+:focus-visible{outline:3px solid var(--petrichor);outline-offset:2px;border-radius:2px}
+/* ---- layout ---- */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.g2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.sec{margin-top:26px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* ---- surfaces ---- */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--rl);padding:18px}
+.card.soft{background:var(--n25)}
+.card.ink{background:var(--green);color:#fff;border-color:var(--green)}
+.card.ink h3,.card.ink h2{color:#fff}
+.card.ink .mut{color:#b9d4d2}
+.card.tint{background:var(--lgreen);border-color:#bfe9ca}
+.card.yel{background:var(--lyellow);border-color:#e8e2a4}
+.kpi b{display:block;font-size:30px;font-weight:500;line-height:1.1;color:var(--head);letter-spacing:-.02em}
+.kpi span{display:block;font-size:13px;color:var(--mut);margin-top:5px}
+.kpi .delta{font-size:12px;font-weight:600}
+.up{color:var(--pass)}.down{color:var(--fail)}
+/* ---- table ---- */
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11.5px;color:var(--n500);font-weight:600;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;background:var(--n25);position:sticky;top:0}
+tbody tr:hover{background:var(--n25)}
+tr.sel td{background:var(--lgreen)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--n50);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+/* ---- pills ---- */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;line-height:1.5}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.pill.np::before{display:none}
+.p-ok{background:var(--passbg);color:var(--pass)}
+.p-warn{background:var(--warnbg);color:var(--warn)}
+.p-bad{background:var(--failbg);color:var(--fail)}
+.p-hold{background:var(--holdbg);color:var(--hold)}
+.p-n{background:var(--n50);color:var(--n500)}
+.p-acc{background:#dff1f1;color:var(--accent)}
+/* ---- bars & viz ---- */
+.bar{height:7px;background:var(--n100);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .45s cubic-bezier(.4,0,.2,1)}
+.spark{display:flex;gap:2px;align-items:flex-end;height:30px;width:112px}
+.spark i{flex:1;background:var(--n200);border-radius:2px 2px 0 0;min-height:2px}
+.spark i.hi{background:var(--s2)}
+.spark i.base{background:var(--s1)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--n600);margin:10px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:11px;height:11px;border-radius:3px;flex:none}
+/* ---- header ---- */
+.disclaim{background:var(--dark);color:#cfe3e2;font-size:13px;line-height:1.5;padding:9px 20px;text-align:center}
+.disclaim b{color:var(--byellow);font-weight:600}
+header.top{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
+.topin{max-width:var(--maxw);margin:0 auto;padding:13px 20px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--green);flex:none}
+.brand svg{height:26px;width:auto;color:var(--green)}
+.brand .div{width:1px;height:24px;background:var(--n200)}
+.brand .sub{font-size:13px;line-height:1.25;color:var(--n500);font-weight:500;letter-spacing:0}
+.brand .sub b{display:block;color:var(--dark);font-weight:600;font-size:13.5px}
+.topnav{margin-left:auto;display:flex;gap:8px;align-items:center}
+/* ---- section nav ---- */
+nav.pillars{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:61px;z-index:30}
+.pillin{max-width:var(--maxw);margin:0 auto;padding:0 20px;display:flex;gap:26px;overflow-x:auto;scrollbar-width:thin}
+.pillar{padding:11px 0 9px;flex:none}
+.pillar>span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--n400);margin-bottom:5px}
+.pillar .lnks{display:flex;gap:3px}
+.pillar a{font-size:13.5px;color:var(--n600);text-decoration:none;padding:5px 9px;border-radius:var(--r);white-space:nowrap}
+.pillar a:hover{background:var(--n50)}
+.pillar a.on{background:var(--green);color:#fff;font-weight:500}
+main{min-height:60vh}
+.view{display:none;padding:34px 0 72px}
+.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+/* ---- hero ---- */
+.hero{background:linear-gradient(170deg,var(--n25) 0%,#fff 62%);border-bottom:1px solid var(--line);text-align:center;padding:60px 20px 54px}
+.hero p.lede{max-width:62ch;margin:14px auto 26px;font-size:18px;color:var(--n600)}
+.heroicons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.chipx{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--n600)}
+.chipx b{color:var(--dark);font-weight:600}
+/* ---- misc ---- */
+.scenario{background:var(--lyellow);border:1px solid #e8e2a4;border-radius:var(--rl);padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.scenario b{color:var(--dark)}
+.stripe{background:var(--n25);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 0;margin:30px 0}
+.note{border-left:3px solid var(--petrichor);padding:3px 0 3px 14px;color:var(--n600);font-size:14.5px;margin:14px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:90;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast div{background:var(--dark);color:#fff;padding:11px 18px;border-radius:var(--r);font-size:14px;box-shadow:0 8px 28px rgba(4,47,58,.26)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:9px}
+.lnode{border:1px solid var(--line);border-radius:var(--r);padding:9px;background:#fff;font-size:12.5px;text-align:center}
+.lnode b{display:block;font-size:12px;color:var(--dark);margin-bottom:3px}
+.lnode.okn{border-color:#9ddbb0;background:var(--lgreen)}
+.lnode.badn{border-color:#eab3b0;background:var(--failbg)}
+.lnode.holdn{border-color:#c3bbe8;background:var(--holdbg)}
+.foot{background:var(--dark);color:#b9d4d2;padding:38px 20px;font-size:14px}
+.foot a{color:var(--byellow)}
+.foot .fin{max-width:var(--maxw);margin:0 auto;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:flex-start}
+@media (max-width:760px){
+ nav.pillars{position:static}
+ header.top{position:static}
+ .pillin{gap:18px}
+ .view{padding-top:24px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
+<div class="disclaim"><b>Independent concept prototype</b> by Nikhar Jain · Not affiliated with, endorsed by, or built from any Adonis system · All data is synthetic — no PHI, no customer data</div>
 
-<style>
-.ann{background:var(--head);color:var(--bg);text-align:center;font-size:13px;padding:8px 16px}
-header.top{display:flex;align-items:center;gap:20px;padding:14px max(16px,calc(50% - 640px));border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
-.logo{font-weight:700;font-size:19px;color:var(--head);display:flex;gap:8px;align-items:center;text-decoration:none}
-.logo i{display:inline-grid;grid-template-columns:repeat(3,6px);gap:2px}.logo i b{height:12px;border-radius:3px;background:var(--acc)}.logo i b:nth-child(2){height:16px;background:var(--head)}
-.tabs{display:flex;gap:2px;overflow-x:auto;flex:1}.tabs a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:4px;font-size:15px;white-space:nowrap}.tabs a.on{background:var(--soft);color:var(--head);font-weight:600}
-main{padding:0 max(16px,calc(50% - 640px)) 60px}
-.view{display:none}.view.on{display:block}
-.pad{padding-top:34px}.sec{margin-top:24px}
-</style>
-<div class="ann">Concept prototype by Nikhar Jain for the Senior PM, Data Platform role · synthetic data, no PHI · not an Adonis product</div>
-<header class="top"><a class="logo" href="#play"><i><b></b><b></b><b></b></i>data trust</a><nav class="tabs" id="tabs"></nav><a href="#play"><button class="pri" tabindex="-1">Play the 12-week shift</button></a></header>
-<main>
+<header class="top"><div class="topin">
+ <a class="brand" href="#overview">
+  <svg viewBox="0 0 108 32" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Adonis">
+   <path d="M46.616 15.952C46.616 15.064 46.088 14.392 44.408 14.392C42.392 14.392 41.648 15.016 41.528 16.6H39.08C39.2 14.248 40.712 12.4 44.408 12.4C47.12 12.4 49.136 13.432 49.136 16.696V22.528C49.136 23.392 49.328 23.848 50.312 23.752V24.952C49.736 25.168 49.328 25.216 48.848 25.216C47.504 25.216 46.88 24.736 46.64 23.536H46.592C45.824 24.616 44.432 25.36 42.536 25.36C40.04 25.36 38.504 23.92 38.504 21.856C38.504 19.168 40.496 18.328 43.568 17.728C45.464 17.368 46.616 17.128 46.616 15.952ZM43.088 23.368C45.176 23.368 46.616 22.336 46.616 20.344V18.496C46.208 18.784 45.224 19.072 44.048 19.312C41.96 19.768 41.048 20.368 41.048 21.616C41.048 22.744 41.72 23.368 43.088 23.368ZM60.4019 7.84H62.9219V25H60.4019V23.584H60.3539C59.7059 24.424 58.5059 25.36 56.6099 25.36C53.4659 25.36 51.1379 22.912 51.1379 18.88C51.1379 14.848 53.4659 12.4 56.6099 12.4C58.5059 12.4 59.7059 13.288 60.3539 14.224H60.4019V7.84ZM57.0419 23.296C59.1059 23.296 60.3779 21.592 60.3779 18.88C60.3779 16.144 59.1059 14.464 57.0419 14.464C54.8339 14.464 53.6579 16.48 53.6579 18.88C53.6579 21.28 54.8339 23.296 57.0419 23.296ZM70.8528 25.36C67.0128 25.36 64.6848 22.696 64.6848 18.88C64.6848 15.064 67.0128 12.4 70.8528 12.4C74.6928 12.4 77.0208 15.064 77.0208 18.88C77.0208 22.696 74.6928 25.36 70.8528 25.36ZM70.8528 23.296C73.2528 23.296 74.5008 21.4 74.5008 18.88C74.5008 16.336 73.2528 14.464 70.8528 14.464C68.4528 14.464 67.2048 16.336 67.2048 18.88C67.2048 21.4 68.4528 23.296 70.8528 23.296ZM85.3625 12.4C87.6425 12.4 89.4425 13.72 89.4425 16.528V25H86.8985V17.248C86.8985 15.592 86.2025 14.536 84.4745 14.536C82.5305 14.536 81.2825 15.712 81.2825 17.536V25H78.7625V12.736H81.2825V14.32H81.3305C81.9785 13.36 83.2505 12.4 85.3625 12.4ZM93.1629 10.672C92.4669 10.672 91.7469 10.192 91.7469 9.328C91.7469 8.464 92.4669 8.008 93.1629 8.008C93.9069 8.008 94.6029 8.464 94.6029 9.328C94.6029 10.192 93.9069 10.672 93.1629 10.672ZM91.9149 12.736H94.4349V25H91.9149V12.736ZM102.301 17.584C104.557 18.112 107.005 18.616 107.005 21.544C107.005 23.896 104.989 25.36 102.013 25.36C98.0529 25.36 96.3489 23.512 96.2289 20.92H98.6769C98.7969 22.24 99.3729 23.368 101.965 23.368C103.717 23.368 104.461 22.504 104.461 21.736C104.461 20.2 102.997 20.08 101.197 19.648C99.2529 19.192 96.6129 18.808 96.6129 16.024C96.6129 14.008 98.3889 12.4 101.461 12.4C104.797 12.4 106.381 14.2 106.549 16.336H104.101C103.933 15.376 103.453 14.392 101.485 14.392C99.9729 14.392 99.1569 14.968 99.1569 15.832C99.1569 17.08 100.525 17.176 102.301 17.584Z" fill="currentColor"/>
+   <path d="M18.4987 15.9623C18.4987 12.1171 15.0001 9 15.0001 9C15.0001 9 11.5015 12.1171 11.5015 15.9623C11.5015 19.8075 15.0001 22.9247 15.0001 22.9247C15.0001 22.9247 18.4987 19.8075 18.4987 15.9623Z" fill="currentColor"/>
+   <path d="M7.92124 18.0659C11.3299 19.9884 12.3438 24.507 12.3438 24.507C12.3438 24.507 7.83132 25.9084 4.42265 23.9858C1.01398 22.0632 0 17.5446 0 17.5446C0 17.5446 4.51257 16.1433 7.92124 18.0659Z" fill="currentColor"/>
+   <path d="M22.0788 18.0658C18.6701 19.9884 17.6562 24.507 17.6562 24.507C17.6562 24.507 22.1687 25.9084 25.5774 23.9858C28.986 22.0632 30 17.5446 30 17.5446C30 17.5446 25.4874 16.1433 22.0788 18.0658Z" fill="currentColor"/>
+  </svg>
+  <span class="div"></span>
+  <span class="sub"><b>Data Trust Layer</b>concept prototype</span>
+ </a>
+ <div class="topnav">
+  <button class="sm" id="scenBtn" title="Trigger a data incident">Scenario: healthy</button>
+  <a href="#sim"><button class="pri sm" tabindex="-1">Run the 12-week sim</button></a>
+ </div>
+</div></header>
 
-<style>
-.hero{margin:0 calc(-1*max(16px,calc(50vw - 640px)));padding:44px max(16px,calc(50% - 640px)) 34px;background:linear-gradient(218deg,#042f3a,#109693);color:#e8f6f5}
-.hero h1,.hero .eb{color:#fff}.hero .eb::before{background:#7fe3d6}.hero p{color:#cfe9e6}
-.hgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
-.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.hud div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 12px}
-.hud b{display:block;font-size:22px;font-weight:600;color:#fff}.hud span{font-size:12px;color:#cfe9e6}
-.meter{height:6px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;background:#7fe3d6;transition:width .4s}
-.hero button.pri{background:#fff;color:#042f3a;border-color:#fff;font-weight:600}.hero button.ghost{color:#fff}
-.dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}.dots i{width:10px;height:10px;border-radius:2px;background:rgba(255,255,255,.25)}.dots i.f{background:#7fe3d6}
-@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
-</style>
-<section class="view" id="play">
-<div class="hero">
-<div class="hgrid">
-<div><div class="eb">Revenue Rescue</div><h1>Run the data platform for one quarter. Recover revenue without losing client trust.</h1>
-<p>Every week, new denied claims arrive, feeds break and stakeholders ask for tradeoffs. Spend engineering points on platform investments and onboarding, route claims to the right channel, and never let an agent act on bad data.</p>
-<div class="row"><button class="pri" id="gAdv">Start week 1</button><button class="ghost" id="gNew">Restart</button><button class="ghost" id="gHow" aria-expanded="false">How to play</button></div></div>
-<div class="hud" id="hud"></div>
-</div>
-<div id="howTo" hidden style="margin-top:20px;background:rgba(0,0,0,.18);border-radius:8px;padding:14px 18px"></div>
-</div>
+<nav class="pillars" aria-label="Sections"><div class="pillin" id="pillnav"></div></nav>
 
-<style>
-.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:22px}
-@media(max-width:1060px){.board{grid-template-columns:1fr 1fr}.board>:nth-child(2){grid-column:1/-1;order:-1}}
-@media(max-width:700px){.board{grid-template-columns:1fr}}
-.panel h3{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.item{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}
-.item.bad{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}.item.won{opacity:.55}
-.chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chs button{min-height:36px;padding:0 10px;font-size:14px}
-.chs button.best{border-color:var(--acc);color:var(--acc);font-weight:600}
-.opt{display:block;width:100%;text-align:left;margin-top:6px;min-height:40px;font-size:14px;padding:8px 12px}
-.up{display:flex;justify-content:space-between;gap:10px;align-items:center}.up.own{opacity:.6}
-.log p{margin:4px 0;font-size:14px}.log{max-height:260px;overflow:auto}
-.decision{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--bg))}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:grid;gap:8px;z-index:20;width:min(460px,92vw)}
-#toast div{background:var(--head);color:var(--bg);padding:12px 16px;border-radius:8px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.2);animation:pop .25s}
-@keyframes pop{from{transform:translateY(10px);opacity:0}}
-.end{margin-top:22px;border:2px solid var(--acc)}
-.badge{display:inline-flex;gap:6px;align-items:center;background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--head);padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;margin:3px}
-</style>
-<div class="board">
-<div class="panel">
-<div class="card"><h3>Feed incidents <span id="gIncN" class="pill n"></span></h3><p class="mut">Fixing one costs 2 engineering points. Pick the right response.</p><div id="gInc"></div></div>
-<div class="card sec"><h3>Onboarding pipeline</h3><p class="mut">2 points adds progress. Live clients send more claims.</p><div id="gOnb"></div></div>
-</div>
-<div class="panel">
-<div class="card"><h3>Recovery queue <span id="gQN" class="pill n"></span></h3><p class="mut">Each action uses 1 agent capacity. The right channel recovers more at lower cost. Watch the filing deadlines.</p><div id="gQ"></div></div>
-</div>
-<div class="panel">
-<div id="gDec"></div>
-<div class="card"><h3>Platform investments</h3><p class="mut">Spend engineering points. These pay off every week after.</p><div id="gShop"></div></div>
-<div class="card sec"><h3>Shift log</h3><div class="log" id="gLog"></div></div>
-</div>
-</div>
-<div id="gEnd"></div>
-<div class="card sec"><h3>Best shifts on this device</h3><div id="gBoard" class="mut">No shifts finished yet.</div></div>
+<main id="main">
+
+<section class="view on" id="overview">
+ <div class="hero">
+  <div class="eyebrow"><svg viewBox="0 0 30 32" fill="currentColor" aria-hidden="true"><path d="M18.4987 15.9623C18.4987 12.1171 15.0001 9 15.0001 9C15.0001 9 11.5015 12.1171 11.5015 15.9623C11.5015 19.8075 15.0001 22.9247 15.0001 22.9247C15.0001 22.9247 18.4987 19.8075 18.4987 15.9623Z"/><path d="M7.92124 18.0659C11.3299 19.9884 12.3438 24.507 12.3438 24.507C12.3438 24.507 7.83132 25.9084 4.42265 23.9858C1.01398 22.0632 0 17.5446 0 17.5446C0 17.5446 4.51257 16.1433 7.92124 18.0659Z"/><path d="M22.0788 18.0658C18.6701 19.9884 17.6562 24.507 17.6562 24.507C17.6562 24.507 22.1687 25.9084 25.5774 23.9858C28.986 22.0632 30 17.5446 30 17.5446C30 17.5446 25.4874 16.1433 22.0788 18.0658Z"/></svg> The data trust layer</div>
+  <h1>Agents are only as<br>trustworthy as their feeds</h1>
+  <p class="lede">An AI-native revenue cycle platform turns payer data into recommendations and autonomous actions. This prototype explores the layer underneath: the contracts, lineage and gates that decide whether a signal is safe to show and an agent is safe to act on.</p>
+  <div class="row" style="justify-content:center">
+   <a href="#lineage"><button class="pri" tabindex="-1">See a bad feed ripple through</button></a>
+   <a href="#road"><button tabindex="-1">Read the product thinking</button></a>
+  </div>
+  <div class="heroicons">
+   <span class="chipx"><b id="hcClients">5</b> health systems live</span>
+   <span class="chipx"><b id="hcFeeds">11</b> feeds under contract</span>
+   <span class="chipx"><b id="hcAgents">6</b> agent channels</span>
+   <span class="chipx"><b id="hcGate">0</b> actions held by the gate</span>
+  </div>
+ </div>
+
+ <div class="wrap sec">
+  <div class="scenario">
+   <b>Scenario</b>
+   <select id="inc" aria-label="Choose an incident scenario"></select>
+   <span class="mut" id="incWhy">Everything is passing its contract. Pick an incident and watch it propagate through every module.</span>
+  </div>
+
+  <div class="g3 sec" id="kpis"></div>
+
+  <div class="g2 sec">
+   <div class="card">
+    <h3>Recoverable dollars, by trust state</h3>
+    <p class="mut">Every open dollar sits in exactly one state. The gate is what keeps the middle band from being worked on bad data.</p>
+    <div id="waterfall"></div>
+   </div>
+   <div class="card">
+    <h3>What the gate stopped this week</h3>
+    <p class="mut">Each row is an action an agent would have taken, and the contract breach that stopped it.</p>
+    <div id="gateList"></div>
+   </div>
+  </div>
+
+  <div class="card sec">
+   <div class="between"><h3 style="margin:0">Platform health by client</h3><span class="mut">Trust score blends contract pass rate, freshness and signal precision</span></div>
+   <div class="scroll sec"><table id="ovT"><thead><tr><th>Health system</th><th>EHR</th><th>Stage</th><th class="num">Feeds passing</th><th class="num">Open $ at risk</th><th class="num">Trust</th><th>State</th></tr></thead><tbody></tbody></table></div>
+  </div>
+ </div>
 </section>
+<section class="view" id="onboard"><div class="wrap">
+ <div class="eyebrow">Orchestration · 01</div>
+ <h2>Onboarding a health system</h2>
+ <p>Scale is not limited by compute. It is limited by the weeks each new client spends in field mapping, reconciliation and sign-off. The lever is reusable templates per EHR, so the second Epic client costs a fraction of the first.</p>
+ <div class="g3 sec" id="obKpi"></div>
+ <div class="card sec">
+  <div class="between"><h3 style="margin:0">Pipeline</h3><div class="legend" id="stageLegend"></div></div>
+  <div class="scroll sec"><table id="obT"><thead><tr><th>Health system</th><th>EHR / clearinghouse</th><th>Stage</th><th class="num">Day</th><th>Field mapping</th><th class="num">Eng days</th><th>Blocker</th></tr></thead><tbody></tbody></table></div>
+ </div>
+ <div class="g2 sec">
+  <div class="card">
+   <h3>Template leverage model</h3>
+   <p class="mut">Engineer-days to onboard the Nth client on the same EHR, with and without a reusable mapping template.</p>
+   <div class="row"><label>Clients on this EHR <input type="range" id="tmplN" min="1" max="12" value="6"></label><b id="tmplNv">6</b></div>
+   <div id="tmplChart" class="sec"></div>
+   <div class="note" id="tmplNote"></div>
+  </div>
+  <div class="card">
+   <h3>Time to first trusted insight</h3>
+   <p class="mut">The north star. Contract signature to the client's first signal that passes every gate. Each bar is one client; colour marks the stage where the days actually went.</p>
+   <div id="ttfi"></div>
+  </div>
+ </div>
+</div></section>
 
-<section class="view pad" id="overview">
-<div class="eb">Explore · Overview</div>
-<h1>Revenue the platform can act on today, and what's blocking the rest</h1>
-<p>Intelligence recommendations, recovery agents and voice AI payer calls all depend on the data under them. These modules treat the data platform as the product: onboard health systems, enforce contracts on every feed, map everything to one claim model, and act only on data that passed its checks.</p>
-<div class="row card" style="margin:14px 0"><b>Scenario</b><select id="inc" aria-label="Incident"></select><span class="mut">Trigger an incident and see it ripple through every module.</span></div>
-<div class="grid" id="ovKpi"></div>
-<div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div class="card"><h3>Recoverable dollars by trust state</h3><div id="ovTrust"></div></div><div class="card"><h3>Where scale breaks first</h3><div id="ovBreak"></div></div></div>
-<div class="sec card"><h3>How a dollar gets recovered</h3><div class="row" id="ovFlow" style="gap:6px"></div></div>
-</section>
+<section class="view" id="connect"><div class="wrap">
+ <div class="eyebrow">Orchestration · 02</div>
+ <h2>Connector catalogue</h2>
+ <p>Every EHR and clearinghouse is a different integration problem: different auth, different refresh ceilings, different silent failure modes. Treating them as one generic "integration" is what produces surprises in month three.</p>
+ <div class="row sec"><label>Filter <select id="cnFilter"><option value="all">All connectors</option><option value="EHR">EHR</option><option value="Clearinghouse">Clearinghouse</option><option value="Payer">Payer portal / API</option></select></label></div>
+ <div class="grid sec" id="cnGrid"></div>
+ <div class="card sec">
+  <h3>Capability matrix</h3>
+  <p class="mut">What each source can actually give us, versus what the product wants. Gaps here become roadmap items, not bug reports.</p>
+  <div class="scroll"><table id="cnT"><thead></thead><tbody></tbody></table></div>
+ </div>
+</div></section>
 
-<section class="view pad" id="onboard"><div class="eb">Explore · Onboarding</div><h2>Health system onboarding</h2><p>Scaling to more hospitals is limited by the weeks each one spends in mapping and reconciliation, not by servers. Tracking each client by stage shows where those weeks go.</p>
-<div class="scroll"><table><thead><tr><th>Client</th><th>EHR / PM</th><th>Clearinghouse</th><th>Stage</th><th>Days in</th><th>Mapped</th><th>Blocker</th></tr></thead><tbody id="obT"></tbody></table></div>
-<div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div class="card"><h3>Median days by stage</h3><div id="obStage"></div></div><div class="card"><h3>Reuse effect</h3><p class="mut">Each EHR mapping template, once built, is reused by the next client on that EHR.</p><label>Clients onboarded per quarter <input type="range" id="obN" min="2" max="20" value="8"> <b id="obNv">8</b></label><div id="obReuse" style="margin-top:10px"></div></div></div></section>
+<section class="view" id="feeds"><div class="wrap">
+ <div class="eyebrow">Orchestration · 03</div>
+ <h2>Data contracts</h2>
+ <p>Each feed carries an explicit contract: freshness SLA, completeness floor, schema version, row-count bounds and PHI tags. A contract breach is a product event, not just a pipeline alert — it decides what Intelligence may show and what Agents may do.</p>
+ <div class="g2 sec">
+  <div><div class="grid" id="fdGrid"></div></div>
+  <div>
+   <div class="card soft"><h3>Contract spec</h3><p class="mut">The machine-readable contract behind the selected feed.</p><pre id="fdSpec" style="margin:0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;color:var(--n600)"></pre></div>
+   <div class="card sec" id="blast"></div>
+  </div>
+ </div>
+ <div class="card sec"><h3>Incident history</h3><p class="mut">Ninety days of contract breaches. Repeat offenders are a roadmap signal, not an on-call problem.</p><div class="scroll"><table id="fdHist"><thead><tr><th>Opened</th><th>Feed</th><th>Client</th><th>Breach</th><th class="num">Hrs open</th><th class="num">$ held</th><th>Resolution</th></tr></thead><tbody></tbody></table></div></div>
+</div></section>
 
-<section class="view pad" id="feeds"><div class="eb">Explore · Data contracts</div><h2>Feed health and incidents</h2><p>Each source has a contract: freshness SLA, completeness floor, schema version and PHI tags. The scenario chosen on Overview shows here.</p><div class="grid sec" id="fdGrid"></div><div class="card sec" id="blast"></div></section>
+<section class="view" id="model"><div class="wrap">
+ <div class="eyebrow">Orchestration · 04</div>
+ <h2>Canonical claim model</h2>
+ <p>Intelligence and Agents are built once, against one model. Every source system is mapped into it. The cost of a new client is the distance between its schema and this one — which is exactly what the mapping coverage number measures.</p>
+ <div class="row sec"><label>Source system <select id="mapSrc"></select></label><span class="pill p-acc np" id="mapCov"></span><label><input type="checkbox" id="phiOnly"> PHI fields only</label></div>
+ <div class="g2 sec">
+  <div class="card"><h3>Field mapping</h3><div class="scroll"><table id="mapT"><thead><tr><th>Source field</th><th>Canonical</th><th>Transform</th><th>PHI</th><th>State</th></tr></thead><tbody></tbody></table></div></div>
+  <div>
+   <div class="card"><h3>Entities</h3><p class="mut">Eleven entities. A client is not live until every one of them reconciles.</p><div class="lgrid sec" id="entities"></div></div>
+   <div class="card sec"><h3>Unmapped field cost</h3><p class="mut">What each unmapped field blocks downstream.</p><div id="unmapped"></div></div>
+  </div>
+ </div>
+</div></section>
 
-<section class="view pad" id="model"><div class="eb">Explore · Claim model</div><h2>Canonical claim model and mapping</h2><p>Intelligence and Agents only need to be built once if every client's data looks the same. Pick a source system to see how its fields land in the model.</p>
-<div class="row"><select id="mapSrc" aria-label="Source"></select><span id="mapCov" class="pill n"></span></div>
-<div class="scroll sec"><table><thead><tr><th>Source field</th><th>Canonical field</th><th>Rule</th><th>PHI</th><th>Status</th></tr></thead><tbody id="mapT"></tbody></table></div>
-<div class="sec card"><h3>Lifecycle every source must reach</h3><div class="row" id="life" style="gap:6px"></div></div></section>
+<section class="view" id="lineage"><div class="wrap">
+ <div class="eyebrow">Orchestration · 05</div>
+ <h2>Lineage and blast radius</h2>
+ <p>The hardest question to answer at 3am is "what else is wrong?". Every signal and every agent action carries its lineage, so one failing feed resolves instantly into the list of things that must be held.</p>
+ <div class="row sec"><label>Trace <select id="lnPick"></select></label><button class="sm" id="lnReplay">Replay propagation</button></div>
+ <div class="card sec" id="lnStage"></div>
+ <div class="g2 sec">
+  <div class="card"><h3>Upstream dependencies</h3><div id="lnUp"></div></div>
+  <div class="card"><h3>Downstream blast radius</h3><div id="lnDown"></div></div>
+ </div>
+</div></section>
+<section class="view" id="intel"><div class="wrap">
+ <div class="eyebrow">Intelligence · 06</div>
+ <h2>Recommendations, not reports</h2>
+ <p>A report says denials rose. A recommendation says which payer, which code, what it is worth, what to do, and what evidence stands behind it — and withholds itself when the evidence is not sound.</p>
+ <div class="row sec">
+  <label>Sensitivity (z) <input type="range" id="z" min="1.5" max="4" step=".1" value="2.5"> <b id="zv">2.5</b></label>
+  <label><input type="checkbox" id="gate" checked> Hold signals from breaching feeds</label>
+  <label><input type="checkbox" id="minUsd" checked> Suppress below $5k</label>
+ </div>
+ <div class="g2 sec" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)">
+  <div class="card"><div class="scroll"><table id="sgT"><thead><tr><th>Payer</th><th>Denial</th><th>12-week trend</th><th class="num">Now / base</th><th class="num">z</th><th class="num">$ at risk</th><th>Verdict</th></tr></thead><tbody></tbody></table></div><div class="legend"><span><i class="swatch" style="background:var(--s1)"></i>baseline weeks</span><span><i class="swatch" style="background:var(--s2)"></i>current week</span></div></div>
+  <div class="card soft" id="sgD"></div>
+ </div>
+ <div class="card sec"><h3>Precision and trust</h3><p class="mut">A false alert costs more than a missed one. Raising sensitivity catches more dollars and burns credibility — this is the tradeoff the gate exists to manage.</p><div id="precision"></div></div>
+</div></section>
 
-<section class="view pad" id="intel"><div class="eb">Explore · Intelligence</div><h2>Recommendations, not reports</h2><p>Each signal comes with a cause, a dollar value, a recommended action and the evidence behind it. Signals from failing feeds are held back.</p>
-<div class="row"><label>Sensitivity (z) <input type="range" id="z" min="1.5" max="4" step=".1" value="2.5"> <b id="zv">2.5</b></label><label><input type="checkbox" id="gate" checked> Hold signals from failing feeds</label></div>
-<div class="scroll sec"><table><thead><tr><th>Payer</th><th>Denial</th><th>12 wk</th><th>This wk vs base</th><th>z</th><th>$ at risk</th><th>Status</th></tr></thead><tbody id="sgT"></tbody></table></div><div class="card sec" id="sgD"></div></section>
+<section class="view" id="denials"><div class="wrap">
+ <div class="eyebrow">Intelligence · 07</div>
+ <h2>Denial clustering and worklists</h2>
+ <p>Thousands of individual denials are a queue. Clustered by root cause they become a handful of fixable problems — and the cluster, not the claim, is the unit a human should see.</p>
+ <div class="row sec"><label>Group by <select id="dnBy"><option value="cause">Root cause</option><option value="payer">Payer</option><option value="client">Health system</option><option value="src">Originating system</option></select></label><label><input type="checkbox" id="dnPrev"> Preventable only</label></div>
+ <div class="grid sec" id="dnClusters"></div>
+ <div class="card sec"><h3 id="dnTitle">Worklist</h3><div class="scroll"><table id="dnT"><thead><tr><th>Claim</th><th>Health system</th><th>Payer</th><th>Denial</th><th class="num">Billed</th><th class="num">Days to deadline</th><th>Route</th></tr></thead><tbody></tbody></table></div></div>
+</div></section>
 
-<section class="view pad" id="recover"><div class="eb">Explore · Recovery</div><h2>Recovery queue with trust gating</h2><p>Denied and stuck claims are routed to the cheapest channel that can resolve them: rebill, portal, appeal, or a voice AI payer call.</p>
-<div class="grid" id="rcK"></div>
-<div class="row sec"><select id="rcF" aria-label="Filter"><option value="">All channels</option><option>Voice AI call</option><option>Rebill</option><option>Appeal</option><option>Portal</option><option>Human review</option></select><button class="pri" id="rcRun">Run next batch</button><span class="mut" id="rcMsg"></span></div>
-<div class="scroll sec"><table><thead><tr><th>Claim</th><th>Payer</th><th>Denial</th><th>Billed</th><th>Age</th><th>Channel</th><th>Gate</th><th>Status</th><th></th></tr></thead><tbody id="rcT"></tbody></table></div>
-<div class="card sec" id="call"><h3>Voice AI payer call</h3><p class="mut">Choose "Call" on a claim to see how the agent uses platform data during a call.</p></div></section>
+<section class="view" id="payer"><div class="wrap">
+ <div class="eyebrow">Intelligence · 08</div>
+ <h2>Payer behaviour drift</h2>
+ <p>Payers change adjudication rules without announcing them. The platform notices the change in the data before anyone receives a bulletin — and the notice is only credible if the underlying feed is sound.</p>
+ <div class="card sec"><h3>Detected shifts</h3><div class="scroll"><table id="pyT"><thead><tr><th>Payer</th><th>Observed shift</th><th>First seen</th><th class="num">Claims affected</th><th class="num">Annualised $</th><th>Confidence</th><th>Recommended response</th></tr></thead><tbody></tbody></table></div></div>
+ <div class="g2 sec">
+  <div class="card"><h3>Days to pay, by payer</h3><p class="mut">Median days from clean claim to remit. Drift here is the earliest warning of a policy change.</p><div id="pyDays"></div></div>
+  <div class="card"><h3>Denial rate by payer</h3><p class="mut">Share of submitted claims denied on first pass.</p><div id="pyRate"></div></div>
+ </div>
+</div></section>
 
-<section class="view pad" id="usage"><div class="eb">Explore · Client usage</div><h2>How clients use a data layer with no UI</h2><p>The data layer has no screen of its own. Product signals come from how clients consume it: queries, API calls, alert acknowledgements and stale-data tickets.</p>
-<div class="scroll"><table><thead><tr><th>Client</th><th>API calls / wk</th><th>Alerts acted on</th><th>Dashboard views</th><th>Stale-data tickets</th><th>Health</th></tr></thead><tbody id="usT"></tbody></table></div>
-<div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div class="card"><h3>Most-queried canonical tables</h3><div id="usTab"></div></div><div class="card"><h3>What this tells the roadmap</h3><ul id="usIns" style="padding-left:20px;margin:0"></ul></div></div></section>
+<section class="view" id="recover"><div class="wrap">
+ <div class="eyebrow">Agents · 09</div>
+ <h2>Recovery queue</h2>
+ <p>Each claim is routed to the cheapest channel that can actually resolve it. The routing decision reads the canonical record — so if that record is downstream of a breaching feed, the claim is held rather than worked.</p>
+ <div class="g3 sec" id="rcKpi"></div>
+ <div class="row sec"><label>Channel <select id="rcF"><option value="all">All channels</option></select></label><label><input type="checkbox" id="rcGate" checked> Trust gate on</label><button class="sm" id="rcRun">Run routing</button></div>
+ <div class="g2 sec" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+  <div class="card"><div class="scroll"><table id="rcT"><thead><tr><th>Claim</th><th>Client</th><th>Payer</th><th>Denial</th><th class="num">Billed</th><th>Channel</th><th>State</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  <div class="card soft"><h3>Channel economics</h3><p class="mut">Expected yield against cost to collect. Voice AI only beats a human on claims where the payer actually needs a conversation.</p><div id="rcEcon"></div></div>
+ </div>
+</div></section>
 
-<section class="view pad" id="gov"><div class="eb">Explore · Governance</div><h2>HIPAA by default</h2><p>PHI is tagged at ingestion, access follows role and purpose, and every read by a person or an agent is logged.</p>
-<div class="row"><label>Viewing as <select id="role"><option>Denial analyst</option><option>Voice AI agent</option><option>Data engineer</option><option>Customer success</option></select></label></div>
-<div class="scroll sec"><table><thead><tr><th>Field</th><th>Class</th><th>Access</th></tr></thead><tbody id="gvT"></tbody></table></div>
-<div class="card sec"><h3>Audit log</h3><div class="scroll"><table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Scope</th><th>Purpose</th></tr></thead><tbody id="auT"></tbody></table></div></div></section>
+<section class="view" id="voice"><div class="wrap">
+ <div class="eyebrow">Agents · 10</div>
+ <h2>Voice AI payer call</h2>
+ <p>The call is the visible part. What makes it work is the pre-call check: the agent refuses to dial if the data it would quote is stale, and everything it learns is written back as structured fields rather than a transcript nobody reads.</p>
+ <div class="row sec"><label>Claim <select id="vcPick"></select></label><button class="pri sm" id="vcRun">Place call</button><button class="sm" id="vcStop">Reset</button></div>
+ <div class="g2 sec" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)">
+  <div>
+   <div class="card" id="vcPre"></div>
+   <div class="card sec" id="vcWrite"></div>
+  </div>
+  <div class="card soft"><h3>Transcript</h3><div id="vcTx"><p class="mut">Place the call to see how the agent uses platform data in conversation.</p></div></div>
+ </div>
+</div></section>
 
-<section class="view pad" id="road"><div class="eb">Explore · Roadmap</div><h2>Roadmap, metrics and tradeoffs</h2><p><b>North star:</b> days from signed contract to a client's first trusted insight. It ties scale (onboarding speed), trust (contracts) and revenue (recoveries start sooner) into one number.</p>
-<div class="grid" id="rdCols"></div><div class="sec card"><h3>Decision log: tradeoffs with engineering</h3><div id="dec"></div></div><div class="sec card"><h3>Metrics tree</h3><div id="tree"></div></div>
-<div class="sec card"><h3>How the game maps to the job</h3><div class="scroll"><table class="stack"><thead><tr><th>In the game</th><th>In the role</th></tr></thead><tbody id="mapGame"></tbody></table></div></div></section>
+<section class="view" id="ledger"><div class="wrap">
+ <div class="eyebrow">Agents · 11</div>
+ <h2>Agent action ledger</h2>
+ <p>Autonomy is only acceptable if every action is attributable and reversible. Each entry records what the agent did, the exact data version it relied on, its confidence, and how to undo it.</p>
+ <div class="row sec"><label>Show <select id="lgF"><option value="all">All actions</option><option value="auto">Fully autonomous</option><option value="hitl">Human approved</option><option value="held">Held by gate</option><option value="rev">Reversed</option></select></label></div>
+ <div class="g3 sec" id="lgKpi"></div>
+ <div class="card sec"><div class="scroll"><table id="lgT"><thead><tr><th>When</th><th>Agent</th><th>Action</th><th>Claim</th><th>Data version relied on</th><th class="num">Conf.</th><th>Mode</th><th>Reversal</th></tr></thead><tbody></tbody></table></div></div>
+ <div class="card sec yel"><h3>Autonomy ladder</h3><p class="mut">Which actions run unattended is a product decision, revisited as evidence accumulates. Nothing starts at the top.</p><div id="lgLadder"></div></div>
+</div></section>
+
+<section class="view" id="usage"><div class="wrap">
+ <div class="eyebrow">Run the platform · 12</div>
+ <h2>A data layer with no UI</h2>
+ <p>There is no screen to instrument. Adoption has to be inferred from consumption: which endpoints a client calls, whether alerts get acknowledged, whether recommendations get acted on, and how often someone opens a ticket about stale data.</p>
+ <div class="g3 sec" id="usKpi"></div>
+ <div class="card sec"><div class="scroll"><table id="usT"><thead><tr><th>Health system</th><th class="num">API calls / wk</th><th>Alert ack rate</th><th>Recommendation uptake</th><th class="num">Distinct endpoints</th><th class="num">Stale-data tickets</th><th>Health</th></tr></thead><tbody></tbody></table></div></div>
+ <div class="g2 sec">
+  <div class="card"><h3>Endpoint consumption</h3><p class="mut">Which parts of the layer clients actually depend on. Low-use endpoints with high maintenance cost are deprecation candidates.</p><div id="usEnd"></div></div>
+  <div class="card"><h3>Leading indicator of churn</h3><p class="mut">Acknowledgement rate falls before renewal conversations go badly. It is the closest thing this layer has to a session metric.</p><div id="usChurn"></div></div>
+ </div>
+</div></section>
+
+<section class="view" id="gov"><div class="wrap">
+ <div class="eyebrow">Run the platform · 13</div>
+ <h2>Governance and HIPAA</h2>
+ <p>PHI is tagged at ingestion, not discovered later. Access is granted by role and purpose, minimum necessary by default, and every read — by a person or an agent — is logged with its purpose.</p>
+ <div class="row sec"><label>Viewing as <select id="role"></select></label><span class="mut" id="roleWhy"></span></div>
+ <div class="g2 sec">
+  <div class="card"><h3>Field access</h3><div class="scroll"><table id="gvT"><thead><tr><th>Field</th><th>Classification</th><th>This role</th><th>Basis</th></tr></thead><tbody></tbody></table></div></div>
+  <div>
+   <div class="card"><h3>Audit log</h3><div id="gvLog"></div></div>
+   <div class="card sec"><h3>Controls</h3><div id="gvCtl"></div></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="view" id="econ"><div class="wrap">
+ <div class="eyebrow">Run the platform · 14</div>
+ <h2>Cost to collect</h2>
+ <p>The number a CFO buys on. Every platform investment has to show up here eventually, or it was an engineering preference rather than a product decision.</p>
+ <div class="g3 sec" id="ecKpi"></div>
+ <div class="g2 sec">
+  <div class="card"><h3>Cost per resolved claim, by channel</h3><p class="mut">Fully loaded: compute, vendor minutes, and human time at $38/hr.</p><div id="ecChan"></div></div>
+  <div class="card"><h3>Where the margin goes</h3><p class="mut">Per $100 recovered.</p><div id="ecMargin"></div></div>
+ </div>
+ <div class="card sec"><h3>Investment payback</h3><p class="mut">Each platform investment, its engineering cost, and the month it pays back. Ordered by payback period, which is how I would sequence them.</p><div class="scroll"><table id="ecT"><thead><tr><th>Investment</th><th>What it changes</th><th class="num">Eng weeks</th><th class="num">Annual benefit</th><th class="num">Payback</th><th>Risk if skipped</th></tr></thead><tbody></tbody></table></div></div>
+</div></section>
+
+<section class="view" id="road"><div class="wrap">
+ <div class="eyebrow">Run the platform · 15</div>
+ <h2>Roadmap and tradeoffs</h2>
+ <p><b>North star:</b> days from signed contract to a client's first trusted insight. It is the one number that moves only when onboarding, data quality and recovery all improve together — which is why I would hold the team to it rather than to pipeline uptime.</p>
+ <div class="grid sec" id="rdCols"></div>
+ <div class="g2 sec">
+  <div class="card"><h3>Decision log</h3><p class="mut">The tradeoffs I would expect to make with engineering, and what I would give up in each.</p><div id="dec"></div></div>
+  <div class="card"><h3>Metrics tree</h3><p class="mut">How the north star decomposes into things a team can actually move.</p><div id="tree"></div></div>
+ </div>
+ <div class="card sec tint"><h3>What I would want to learn first</h3><div id="rdQ"></div></div>
+</div></section>
+
+<section class="view" id="sim"><div class="wrap">
+ <div class="eyebrow">Simulation · 16</div>
+ <h2>Twelve weeks of running the platform</h2>
+ <p>The modules above are a snapshot. This is the same system under time pressure: incidents arrive, claims age toward filing deadlines, and engineering capacity is finite. The trap is that working a claim on a breaching feed looks productive and costs trust.</p>
+ <div class="card sec" id="hud"></div>
+ <div class="g2 sec" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+  <div><div class="card" id="gMain"></div></div>
+  <div><div class="card soft" id="gSide"></div><div class="card sec" id="gLog"></div></div>
+ </div>
+</div></section>
 
 </main>
-<footer style="padding:22px 16px;text-align:center;border-top:1px solid var(--line)" class="mut">Built by Nikhar Jain · <a href="https://nikharjain.com" style="color:var(--acc)">nikharjain.com</a> · <a href="https://github.com/Nikhar444/rcm-data-trust" style="color:var(--acc)">Code on GitHub</a> · all data synthetic</footer>
-<div id="toast" aria-live="polite"></div>
 
+<footer class="foot"><div class="fin">
+ <div style="max-width:52ch">
+  <b style="color:#fff;font-size:15px">RCM Data Trust Layer</b>
+  <p style="color:#b9d4d2;font-size:13.5px;margin:7px 0 0">An independent concept prototype exploring how an AI-native revenue cycle platform keeps bad source data out of its recommendations and its autonomous actions. Not affiliated with or endorsed by Adonis. All data synthetic — no PHI.</p>
+ </div>
+ <div style="font-size:13.5px;line-height:1.9">
+  Built by Nikhar Jain<br>
+  <a href="https://nikharjain.com">nikharjain.com</a><br>
+  <a href="https://github.com/Nikhar444/adonis-trust-layer">Code and product brief on GitHub</a>
+ </div>
+</div></footer>
+<div class="toast" id="toast"></div>
 <script>
-{
-const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>(n<0?'-':'')+'$'+(Math.abs(n)>=1e6?(Math.abs(n)/1e6).toFixed(2)+'M':Math.abs(n)>=1e3?Math.round(Math.abs(n)/1e3)+'K':Math.round(Math.abs(n)));
-let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const pill=(t,c)=>`<span class="pill ${c}">${E(t)}</span>`;
-const bars=(rows,max,col)=>rows.map(([l,v,t])=>`<div style="margin:7px 0"><div class="row" style="justify-content:space-between"><span>${E(l)}</span><b>${E(t??v)}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,v/max*100))}%;background:var(${col||'--acc'})"></i></div></div>`).join('');
-const toast=t=>{const T=$('#toast');while(T.children.length>1)T.firstChild.remove();const d=document.createElement('div');d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),3200)};
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+"use strict";
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let _s=20250101; const rnd=()=>((_s=(_s*16807)%2147483647)/2147483647);
+const rseed=n=>{_s=n};
+const usd=n=>'$'+Math.round(n).toLocaleString();
+const usdk=n=>n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1000?'$'+Math.round(n/1000)+'k':'$'+Math.round(n);
+const pill=(t,k,plain)=>`<span class="pill p-${k}${plain?' np':''}">${E(t)}</span>`;
+const bar=(pct,color)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,pct))}%${color?';background:'+color:''}"></i></div>`;
+const toast=t=>{const T=$('#toast');const d=document.createElement('div');d.textContent=t;T.append(d);setTimeout(()=>d.remove(),3400);while(T.children.length>3)T.firstChild.remove()};
 
-// ---------- shared data
-const views=[['play','Play'],['overview','Overview'],['onboard','Onboarding'],['feeds','Contracts'],['model','Claim model'],['intel','Intelligence'],['recover','Recovery'],['usage','Client usage'],['gov','Governance'],['road','Roadmap']];
+/* ============ clients ============ */
+const STAGES=['Contracted','Connected','Mapping','Reconciling','Live'];
 const clients=[
-{id:'nh',n:'Northbridge Health',ehr:'Epic',ch:'Availity',st:4,d:9,map:97,bl:'',np:310e6},
-{id:'lk',n:'Lakeshore Physicians',ehr:'athenaOne',ch:'athena',st:4,d:6,map:95,bl:'',np:62e6},
-{id:'sv',n:'St. Vale Medical',ehr:'Epic',ch:'Waystar',st:3,d:21,map:88,bl:'835 payer ID crosswalk',np:180e6},
-{id:'cr',n:'Crestview Regional',ehr:'Oracle Health',ch:'Availity',st:2,d:34,map:61,bl:'Custom charge codes',np:240e6},
-{id:'mp',n:'Maple Ortho Group',ehr:'eClinicalWorks',ch:'Trizetto',st:1,d:12,map:30,bl:'SFTP access pending',np:41e6},
-{id:'hg',n:'Harbor Grace',ehr:'Epic',ch:'Availity',st:0,d:4,map:0,bl:'BAA in legal review',np:150e6}];
-const stages=['Contract & BAA','Access & extract','Mapping','Reconcile & shadow','Live'],stageMed=[6,11,19,9];
-const feedsBase=[{id:'ehr',n:'EHR extract (Clarity / Millennium)',sla:24,fr:6,co:99.2,sv:'v14'},{id:'837',n:'837 claims (clearinghouse)',sla:12,fr:3,co:99.8,sv:'5010'},{id:'835',n:'835 remits / ERA',sla:24,fr:5,co:99.5,sv:'5010'},{id:'277',n:'277CA acknowledgements',sla:24,fr:4,co:99.1,sv:'5010'},{id:'elig',n:'270/271 eligibility',sla:6,fr:1,co:99.9,sv:'5010'},{id:'rpa',n:'Payer portals (RPA)',sla:48,fr:14,co:96.4,sv:'n/a'}];
-const incidents={
-era:{t:'835 remits 30h late',c:'sv',f:'835',fr:30,co:61,hit:['Denial signals','A/R aging','Voice AI follow-ups'],why:'Without remits, paid claims look unpaid. A naive pipeline fires "no response" alerts and sends voice agents to call payers about claims that were already paid.',auto:['Contract breach pages the data on-call; metrics that depend on remits are marked stale','Signals for the client held; client sees "remits delayed, as of Tue"','Voice AI and follow-up queues for affected payers paused, not cancelled','Backfill reconciled against 999/277CA counts before release'],opts:['Pause queues that depend on remits and backfill','Lower the denial model sensitivity','Have agents call every unpaid claim']},
-schema:{t:'Epic Clarity schema drift',c:'nh',f:'ehr',fr:6,co:99,hit:['Denial root cause','Appeal routing'],why:'A new column shifts the denial code mapping. The load succeeds, but codes land in the wrong field: silent corruption.',auto:['Schema contract rejects the unversioned change at landing','Last good snapshot keeps serving; batch quarantined','Mapping ticket opened with a column diff','Distribution check: a CARC mix shift over 20% overnight fails the batch'],opts:['Quarantine the batch and serve the last good snapshot','Let it load and fix the mapping next sprint','Drop the new column without telling anyone']},
-dupe:{t:'Clearinghouse resent 837 batch',c:'lk',f:'837',fr:3,co:100,hit:['$ at risk','Billing KPIs','Rebill agent'],why:'A resent batch doubles claim counts. The denial rate looks flat but dollars double, and the rebill agent could resubmit twice.',auto:['Idempotent load keyed on claim control number + frequency code','Uniqueness test on claim_key blocks publish','Rebill agent dedupes on payer claim ID before submitting'],opts:['Dedupe on claim control number + frequency code','Divide dashboard totals by two','Ask the clearinghouse to stop resending']},
-rpa:{t:'Payer portal login change',c:'cr',f:'rpa',fr:60,co:40,hit:['Claim status','Agent capacity'],why:'A portal changed its login flow. Status scrapes fail for one payer, and agents keep retrying until bot capacity runs out.',auto:['Circuit breaker opens after 5 failures for that payer','Falls back to 276/277 status transactions','Claims routed to voice AI or a person, with a reason code','Portal change frequency tracked per payer'],opts:['Open a circuit breaker and fall back to 276/277','Retry the scraper every minute','Disable that payer for every client']}};
-const payers=['UnitedHealthcare','Aetna','BCBS','Cigna','Medicare','Humana'];
-const carcs=[['CO-197','Auth absent','Voice AI call to confirm retro-auth, then resubmit','Front-end auth missed at scheduling','837'],['CO-16','Missing info','Rebill: pull missing field from EHR, resubmit','Charge capture edit gap','ehr'],['CO-50','Not medically necessary','Appeal with clinical notes attached','Payer policy change','ehr'],['CO-29','Timely filing','Human review with proof of timely filing','Billing lag on 837 feed','837'],['CO-252','Attachment required','Portal: upload records','Payer added attachment rule','rpa'],['CO-45','Underpaid vs contract','Appeal underpayment with contract rate','Payer fee schedule not loaded','835']];
-const chList=['Rebill','Portal','Voice AI call','Appeal','Human review'];
-const channels={'CO-197':'Voice AI call','CO-16':'Rebill','CO-50':'Appeal','CO-29':'Human review','CO-252':'Portal','CO-45':'Appeal'};
-const yieldBy={'Voice AI call':.62,'Rebill':.81,'Appeal':.48,'Portal':.7,'Human review':.35},costBy={'Voice AI call':4,'Rebill':1,'Appeal':9,'Portal':2,'Human review':38};
+ {id:'nh',n:'Northbridge Health',ehr:'Epic',ch:'Change Healthcare',st:4,day:0,map:100,eng:48,bl:'',npr:1240,beds:4,sp:'Multi-specialty'},
+ {id:'sv',n:'St. Vale Medical Group',ehr:'athenahealth',ch:'Availity',st:4,day:0,map:100,eng:26,bl:'',npr:410,beds:0,sp:'Primary care'},
+ {id:'cv',n:'Crestview Orthopedics',ehr:'eClinicalWorks',ch:'Office Ally',st:4,day:0,map:96,eng:34,bl:'',npr:188,beds:0,sp:'Orthopedics'},
+ {id:'sa',n:'Summit Anesthesia',ehr:'athenahealth',ch:'Availity',st:4,day:0,map:100,eng:14,bl:'',npr:96,beds:0,sp:'Anesthesia'},
+ {id:'bw',n:'Bayview Cardiology',ehr:'Epic',ch:'Change Healthcare',st:4,day:0,map:98,eng:19,bl:'',npr:302,beds:0,sp:'Cardiology'},
+ {id:'hg',n:'Harbor Grace Health',ehr:'Epic',ch:'Change Healthcare',st:2,day:31,map:54,eng:22,bl:'Awaiting Clarity read replica',npr:880,beds:3,sp:'Acute care'},
+ {id:'ls',n:"Lakeshore Women's Health",ehr:'Oracle Cerner',ch:'Waystar',st:1,day:12,map:18,eng:9,bl:'Cerner extract cadence capped at 24h',npr:230,beds:0,sp:"OB/GYN"},
+ {id:'dv',n:'Delta Valley Physicians',ehr:'NextGen',ch:'Waystar',st:0,day:4,map:0,eng:1,bl:'Security review not started',npr:145,beds:0,sp:'Multi-specialty'}
+];
+const live=()=>clients.filter(c=>c.st===4);
+const cby=id=>clients.find(c=>c.id===id);
 
-// ---------- router
-$('#tabs').innerHTML=views.map(([k,l])=>`<a href="#${k}" data-v="${k}">${l}</a>`).join('');
-function route(){const v=views.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'play';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
-addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+/* ============ feeds & contracts ============ */
+const feeds=[
+ {id:'clarity',n:'Epic Clarity extract',sys:'Epic',kind:'EHR',sla:6,fr:2.1,co:99.4,sv:'v4.2',rows:'180k–240k/day',phi:'direct',owner:'Integrations',desc:'Nightly encounter, charge and demographic extract from the client Clarity replica.'},
+ {id:'cerner',n:'Cerner Millennium extract',sys:'Oracle Cerner',kind:'EHR',sla:26,fr:21.4,co:97.8,sv:'v2.0',rows:'40k–60k/day',phi:'direct',owner:'Integrations',desc:'Daily extract. Cadence is capped by the client-side job, which is why the SLA is 26h not 6h.'},
+ {id:'athena',n:'athenahealth API',sys:'athenahealth',kind:'EHR',sla:2,fr:0.6,co:99.8,sv:'v1.9',rows:'20k–30k/day',phi:'direct',owner:'Integrations',desc:'Near-real-time REST pull. The most reliable EHR source we have.'},
+ {id:'ecw',n:'eClinicalWorks SQL',sys:'eClinicalWorks',kind:'EHR',sla:12,fr:7.8,co:96.2,sv:'v3.1',rows:'8k–14k/day',phi:'direct',owner:'Integrations',desc:'Direct SQL against an on-prem replica. Schema changes arrive without notice.'},
+ {id:'837',n:'837 claim submissions',sys:'Clearinghouse',kind:'Clearinghouse',sla:4,fr:1.2,co:99.9,sv:'5010',rows:'60k–90k/day',phi:'direct',owner:'Claims',desc:'Professional and institutional claims as submitted to payers.'},
+ {id:'835',n:'835 remittance advice',sys:'Clearinghouse',kind:'Clearinghouse',sla:24,fr:11.0,co:98.7,sv:'5010',rows:'30k–50k/day',phi:'direct',owner:'Claims',desc:'Payment and adjustment detail. The single most consequential feed: late 835s make paid claims look unpaid.'},
+ {id:'277',n:'277CA acknowledgements',sys:'Clearinghouse',kind:'Clearinghouse',sla:8,fr:3.4,co:99.1,sv:'5010',rows:'60k–90k/day',phi:'limited',owner:'Claims',desc:'Front-end acceptance or rejection. Gaps here hide claims that never reached the payer.'},
+ {id:'271',n:'270/271 eligibility',sys:'Clearinghouse',kind:'Clearinghouse',sla:1,fr:0.3,co:99.5,sv:'5010',rows:'90k–120k/day',phi:'direct',owner:'Eligibility',desc:'Real-time benefit and coverage checks, plus a nightly batch sweep.'},
+ {id:'auth',n:'Prior authorisation status',sys:'Payer portals',kind:'Payer',sla:12,fr:9.2,co:91.4,sv:'mixed',rows:'3k–6k/day',phi:'direct',owner:'Eligibility',desc:'Scraped and API-sourced auth status. The weakest contract in the platform — and the one CO-197 depends on.'},
+ {id:'portal',n:'Payer portal claim status',sys:'Payer portals',kind:'Payer',sla:18,fr:14.6,co:88.9,sv:'mixed',rows:'5k–9k/day',phi:'direct',owner:'Recovery',desc:'Portal automation across eight payers. Breaks whenever a payer ships a UI change.'},
+ {id:'fee',n:'Payer fee schedules',sys:'Contracts',kind:'Payer',sla:168,fr:52,co:94.0,sv:'v2',rows:'weekly',phi:'none',owner:'Contracts',desc:'Contracted rates by payer and CPT. Drives expected-vs-allowed variance detection.'}
+];
+const fby=id=>feeds.find(f=>f.id===id);
 
-// =====================================================================
-// GAME
-// =====================================================================
-const UP=[['gate','Trust gate',6,'Agents skip claims whose source feed is breaching its contract.'],['schema','Schema contracts',5,'Epic schema drift is quarantined at landing, automatically.'],['dedupe','Idempotent loads',4,'Duplicate 837 batches are absorbed automatically.'],['breaker','Portal circuit breaker',4,'Portal breaks fall back to 276/277 on their own.'],['epic','Epic mapping template',5,'Epic clients onboard twice as fast.'],['payer','Payer master service',4,'+8% success on every recovery action.'],['loop','Outcome feedback loop',6,'Highlights the best channel for every claim.'],['banner','Freshness banner',3,'Open incidents cost half as much trust.']];
-const CARDS={3:{t:'Sales promised Harbor Grace a go-live in four weeks. Engineering says there is no Epic mapping template yet.',o:[['Hand-map Harbor Grace now',g=>{prog('hg',45);g.trust-=6;return'Harbor Grace jumps ahead, but rushed mappings cause errors. Trust −6.'}],['Build the template first and reset expectations',g=>{g.up.add('epic');g.xp+=40;return'Epic template built. Every Epic client is faster from now on. +40 XP for platform thinking.'}],['Ship partial data with a freshness banner',g=>{g.up.add('banner');prog('hg',20);return'Harbor Grace sees partial data, labeled clearly. Freshness banner added.'}]]},
-6:{t:'The VP of Engineering can fund one thing this quarter: a fifth data engineer, or more voice AI agent capacity.',o:[['Hire the data engineer',g=>{g.cap+=3;return'Engineering capacity +3 points every week.'}],['Add voice AI capacity',g=>{g.opsCap+=4;return'Agent capacity +4 actions every week.'}]]},
-9:{t:"Northbridge's CFO wants a one-off custom denial report by Friday.",o:[['Build the custom report',g=>{g.eng=Math.max(0,g.eng-4);g.trust+=3;return'The CFO is happy. 4 engineering points spent this week. Trust +3.'}],['Turn it into an Intelligence recommendation for every client',g=>{g.eng=Math.max(0,g.eng-2);g.trust+=2;g.xp+=60;return'One build serves every client. Trust +2, +60 XP.'}],['Decline: it is not on the roadmap',g=>{g.trust-=4;return'Roadmap protected, relationship dented. Trust −4.'}]]}};
-const LV=[[0,'Analyst'],[150,'Product Manager'],[400,'Senior PM'],[750,'Lead PM'],[1100,'Head of Data Platform']];
-let G={};
-function newGame(){seed=Math.floor(Math.random()*2e9)+1;G={wk:0,max:12,eng:0,cap:10,ops:0,opsCap:8,cash:0,lost:0,cost:0,trust:100,xp:0,streak:0,best:0,up:new Set(),claims:[],inc:[],log:[],card:null,cardRes:'',over:false,cl:clients.map(c=>({id:c.id,n:c.n,ehr:c.ehr,prog:c.st===4?100:c.st*20})),bad:0,acts:0,right:0,n:1,ach:new Set()};
-log('Shift ready. Northbridge Health and Lakeshore Physicians are live. Press <b>Start week 1</b>.');draw()}
-const live=()=>G.cl.filter(c=>c.prog>=100);
-const lvl=()=>{let l=LV[0];LV.forEach(x=>{if(G.xp>=x[0])l=x});return l};
-function log(h){G.log.unshift(`<p><span class="mut">W${G.wk||0}</span> ${h}</p>`);G.log=G.log.slice(0,40)}
-function ach(k,t){if(G.ach.has(k))return;G.ach.add(k);G.xp+=50;toast('Achievement: '+t+' (+50 XP)');log('<b>Achievement:</b> '+E(t))}
-function prog(id,n){const c=G.cl.find(x=>x.id===id);if(!c||c.prog>=100)return;c.prog=Math.min(100,c.prog+n);if(c.prog>=100){G.xp+=60;log(`<b>${E(c.n)} is live.</b> Its claims start flowing next week.`);toast(c.n+' is live (+60 XP)');if(live().length>=4)ach('onb','Onboarding machine: 4 clients live')}}
-const tainted=c=>G.inc.some(i=>i.cl===c.cl&&i.src===c.src);
-function spawn(){live().forEach(cl=>{const k=cl.id==='nh'?3:2;for(let i=0;i<k;i++){const c=carcs[Math.floor(R()*carcs.length)];G.claims.push({id:'CLM-'+(48000+G.n++*7),cl:cl.id,cn:cl.n,p:payers[Math.floor(R()*6)],c,src:c[4],amt:Math.round(800+R()*12000),due:G.wk+2+Math.floor(R()*3),st:'open',tries:0})}});
-if(R()<.45+G.wk*.02){const ks=Object.keys(incidents),k=ks[Math.floor(R()*ks.length)],cl=live()[Math.floor(R()*live().length)],I=incidents[k];
-const auto={dupe:'dedupe',rpa:'breaker',schema:'schema'}[k];
-if(auto&&G.up.has(auto)){log(`${E(I.t)} at ${E(cl.n)}, handled automatically by <b>${E(UP.find(u=>u[0]===auto)[1])}</b>.`);G.xp+=15}
-else if(!G.inc.some(i=>i.cl===cl.id&&i.k===k)){G.inc.push({id:G.n++,k,cl:cl.id,cn:cl.n,src:I.f,age:0});log(`<b style="color:var(--red)">Incident:</b> ${E(I.t)} at ${E(cl.n)}.`);toast('Incident: '+I.t)}}}
-function advance(){if(G.over){newGame();return}if(G.card){toast('Make the decision first.');return}
-if(G.wk>0){G.claims.filter(c=>c.st==='open'&&c.due<=G.wk).forEach(c=>{c.st='expired';G.lost+=c.amt;log(`${c.id} missed its filing deadline. ${fmt(c.amt)} lost.`)});
-G.inc.forEach(i=>{i.age++;G.trust-=G.up.has('banner')?2:4});if(G.inc.length)log(`Clients noticed stale data from ${G.inc.length} open incident${G.inc.length>1?'s':''}. Trust −${G.inc.length*(G.up.has('banner')?2:4)}.`)}
-G.wk++;if(G.wk>G.max){finish();return}
-G.eng=G.cap;G.ops=G.opsCap;spawn();if(CARDS[G.wk]){G.card=G.wk;G.cardRes=''}
-G.trust=Math.max(0,Math.min(100,G.trust));if(G.trust<=0){finish();return}draw()}
-function work(id,ch){const c=G.claims.find(x=>x.id===id);if(!c||c.st!=='open')return;if(G.ops<1){toast('No agent capacity left this week.');return}
-G.ops--;G.cost+=costBy[ch];G.acts++;c.tries++;
-if(tainted(c)){if(G.up.has('gate')){G.ops++;G.cost-=costBy[ch];G.acts--;c.tries--;toast('Trust gate held this claim: its source feed is failing.');return}
-G.trust-=10;G.bad++;G.streak=0;c.st='bad';log(`<b style="color:var(--red)">Bad action:</b> the agent worked ${c.id} on broken ${E(c.src)} data${c.src==='835'?' and called the payer about a claim that was already paid':''}. Trust −10.`);toast('Agent acted on bad data. Trust −10.');draw();return}
-const best=channels[c.c[0]],right=ch===best;let p=(right?.84:.3)+(G.up.has('payer')?.08:0)-(c.tries>1?.1:0);if(right)G.right++;
-if(ch==='Voice AI call')toast(right?`Voice AI → ${c.p}: found the retro-auth, reprocess requested.`:`Voice AI → ${c.p}: the rep says this needs ${best.toLowerCase()}.`);
-if(R()<p){c.st='won';G.cash+=c.amt;G.xp+=right?20:8;G.streak++;G.best=Math.max(G.best,G.streak);if(G.streak===5)ach('streak','Clean streak: 5 recoveries in a row');if(G.cash>=100e3)ach('100k','Six figures recovered')
-log(`${c.id} recovered via ${E(ch)}: <b>${fmt(c.amt)}</b>.`)}
-else{G.streak=0;G.xp+=2;log(`${c.id} denied again via ${E(ch)}.${right?'':' Hint: '+E(best)+' fits '+E(c.c[0])+' better.'}`)}draw()}
-function fix(iid,o){const i=G.inc.find(x=>x.id===iid);if(!i)return;if(G.eng<2){toast('Not enough engineering points.');return}G.eng-=2;
-if(o===0){G.inc=G.inc.filter(x=>x!==i);G.trust=Math.min(100,G.trust+3);G.xp+=30;log(`Resolved ${E(incidents[i.k].t)} at ${E(i.cn)}. Trust +3.`);toast('Incident resolved (+30 XP)');if(i.age===0)ach('fast','Same-week fix')}
-else{G.trust-=2;log(`Wrong response for ${E(incidents[i.k].t)}: "${E(incidents[i.k].opts[o])}". Trust −2.`);toast('That made it worse. Trust −2.')}draw()}
-function buy(k){const u=UP.find(x=>x[0]===k);if(G.up.has(k)||G.eng<u[2])return;G.eng-=u[2];G.up.add(k);G.xp+=25;log(`Shipped <b>${E(u[1])}</b>.`);if(k==='gate')G.inc.length&&toast('Claims on failing feeds are now held.');if(G.up.size>=5)ach('plat','Platform thinker: 5 investments');draw()}
-function onb(id){if(G.eng<2){toast('Not enough engineering points.');return}const c=G.cl.find(x=>x.id===id);G.eng-=2;prog(id,c.ehr==='Epic'&&G.up.has('epic')?40:20);draw()}
-function decide(i){const r=CARDS[G.card].o[i][1](G);G.cardRes=r;log('<b>Decision:</b> '+E(CARDS[G.card].o[i][0])+'. '+E(r));G.card=null;G.trust=Math.max(0,Math.min(100,G.trust));draw();toast(r)}
-function score(){return Math.round(G.cash/1000+G.trust*4+live().length*60+G.xp/4-G.bad*50-G.lost/4000)}
-function finish(){G.over=true;G.wk=Math.min(G.wk,G.max);if(G.bad===0&&G.acts>0)ach('zero','Zero bad actions all quarter');if(G.trust>=90)ach('trust','Trust keeper: 90+ trust at the end');
-const s=score(),t=s>=900?'Head of Data Platform':s>=700?'Lead PM':s>=500?'Senior PM':s>=300?'Product Manager':'Analyst';
-const b=store.get('rr-board')||[];b.push({s,t,cash:G.cash,trust:G.trust,d:new Date().toLocaleDateString()});b.sort((a,c)=>c.s-a.s);store.set('rr-board',b.slice(0,5));
-const precision=G.acts?Math.round(G.right/G.acts*100):0;
-$('#gEnd').innerHTML=`<div class="card end"><div class="eb">Quarter complete</div><h2>${s} points · ${E(t)}</h2><div class="grid">${[[fmt(G.cash),'recovered'],[G.trust+'%','client trust'],[live().length,'clients live'],[precision+'%','right channel first time'],['$'+G.cost.toLocaleString(),'cost to collect'],[G.bad,'actions on bad data']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
-<p style="margin-top:12px">${[...G.ach].map(a=>`<span class="badge">★ ${E({onb:'Onboarding machine',streak:'Clean streak',['100k']:'Six figures',fast:'Same-week fix',plat:'Platform thinker',zero:'Zero bad actions',trust:'Trust keeper'}[a])}</span>`).join('')||'<span class="mut">No achievements this time.</span>'}</p>
-<p>${G.bad?'Agents acted on bad data '+G.bad+' time'+(G.bad>1?'s':'')+'. A trust gate early in the quarter prevents that.':'Not one agent action ran on bad data. That is the job.'} ${G.lost?fmt(G.lost)+' expired on filing deadlines.':'Nothing missed a filing deadline.'}</p>
-<div class="row"><button class="pri" id="gAgain">Play again</button><button id="gCopy">Copy result</button><a href="#road" style="color:var(--acc)">See how this maps to the role →</a></div></div>`;
-$('#gAgain').onclick=()=>{newGame();scrollTo(0,0)};
-$('#gCopy').onclick=()=>{navigator.clipboard?.writeText(`Revenue Rescue: ${s} pts (${t}) · ${fmt(G.cash)} recovered · ${G.trust}% trust · ${G.bad} bad actions`).then(()=>toast('Copied'),()=>toast('Copy not available here'))};
-draw();$('#gEnd').scrollIntoView({behavior:'smooth'})}
+/* ============ incident scenarios ============ */
+const incidents=[
+ null,
+ {t:'835 remits 31 hours late',f:'835',c:'nh',fr:31,co:98.7,sev:'critical',
+  why:'The clearinghouse SFTP drop slipped a cycle. Paid claims still look unpaid, so denial signals and recovery actions are both reading a stale world.',
+  risk:'Agents would call payers about claims that were already paid.',
+  opts:['Backfill from the payer portal and re-run reconciliation','Hold all 835-derived signals until the file lands','Page the clearinghouse and wait']},
+ {t:'Epic Clarity schema drift',f:'clarity',c:'bw',fr:2.1,co:71.2,sev:'critical',
+  why:'Bayview upgraded Epic over the weekend. Three charge columns were renamed, so 29% of rows fail the mapping contract and land null.',
+  risk:'Charge amounts understate, making denial dollars look smaller than they are.',
+  opts:['Quarantine the batch and alert the client','Auto-map by column fingerprint and flag for review','Accept partial rows with a freshness banner']},
+ {t:'Duplicate 837 batch',f:'837',c:'sv',fr:1.2,co:99.9,sev:'high',
+  why:'A retry loop submitted the same 4,100-claim batch twice. Without idempotent loads the denial counts double and every trend line spikes.',
+  risk:'Every payer trend shows a false 2x spike, triggering alerts across the board.',
+  opts:['Deduplicate on claim control number and reload','Roll back both batches and resubmit','Flag the spike as suspected duplicate']},
+ {t:'Prior auth feed stale',f:'auth',c:'cv',fr:38,co:62.0,sev:'high',
+  why:'Two payer portals changed their login flow. Auth status is 38 hours stale and 38% incomplete, which is exactly the data CO-197 denials depend on.',
+  risk:'Appeals get filed claiming an auth exists when we cannot actually see it.',
+  opts:['Fall back to 278 transactions where supported','Hold CO-197 recommendations only','Route affected claims to human review']},
+ {t:'Eligibility 271 partial outage',f:'271',c:'bw',fr:4.6,co:74.5,sev:'medium',
+  why:'One payer gateway is returning AAA rejections for a quarter of requests. Coverage looks absent when it is merely unknown.',
+  risk:'Claims get flagged as self-pay and routed to patient billing in error.',
+  opts:['Retry with exponential backoff and mark unknown','Use last-known coverage within 30 days','Suppress coverage-based routing for this payer']}
+];
 
-function draw(){const l=lvl(),nx=LV.find(x=>x[0]>G.xp);
-$('#hud').innerHTML=`<div><span>Week</span><b>${G.wk}/${G.max}</b><div class="meter"><i style="width:${G.wk/G.max*100}%"></i></div></div><div><span>Recovered</span><b>${fmt(G.cash)}</b></div><div><span>Client trust</span><b>${G.trust}%</b><div class="meter"><i style="width:${G.trust}%;background:${G.trust<50?'#ff9b8f':'#7fe3d6'}"></i></div></div>
-<div><span>Engineering points</span><b>${G.eng}/${G.cap}</b><div class="dots">${Array.from({length:G.cap},(_,i)=>`<i class="${i<G.eng?'f':''}"></i>`).join('')}</div></div><div><span>Agent capacity</span><b>${G.ops}/${G.opsCap}</b><div class="dots">${Array.from({length:G.opsCap},(_,i)=>`<i class="${i<G.ops?'f':''}"></i>`).join('')}</div></div><div><span>${E(l[1])} · ${G.xp} XP</span><b>${live().length} live</b><div class="meter"><i style="width:${nx?(G.xp-l[0])/(nx[0]-l[0])*100:100}%;background:var(--gold)"></i></div></div>`;
-$('#gAdv').textContent=G.over?'New shift':G.wk===0?'Start week 1':G.wk>=G.max?'Finish quarter':`End week ${G.wk}`;
-$('#gAdv').disabled=!!G.card;
-// incidents
-$('#gIncN').textContent=G.inc.length+' open';$('#gIncN').className='pill '+(G.inc.length?'r':'g');
-$('#gInc').innerHTML=G.inc.length?G.inc.map(i=>{const I=incidents[i.k],ord=[0,1,2].sort((a,b)=>((a*7+i.id)%3)-((b*7+i.id)%3));return`<div class="item bad"><b>${E(I.t)}</b><div class="mut">${E(i.cn)} · ${E(i.src)} feed · open ${i.age} wk</div><p style="font-size:14px">${E(I.why)}</p>${ord.map(o=>`<button class="opt" data-fix="${i.id}" data-o="${o}" ${G.wk===0||G.over?'disabled':''}>${E(I.opts[o])}</button>`).join('')}</div>`}).join(''):'<p class="mut">All contracts passing.</p>';
-// onboarding
-$('#gOnb').innerHTML=G.cl.map(c=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span><b>${E(c.n)}</b> <span class="mut">${E(c.ehr)}</span></span>${c.prog>=100?pill('Live','g'):`<button style="min-height:34px;font-size:14px" data-onb="${c.id}" ${G.wk===0||G.over?'disabled':''}>+${c.ehr==='Epic'&&G.up.has('epic')?40:20}% · 2 pts</button>`}</div><div class="bar"><i style="width:${c.prog}%"></i></div></div>`).join('');
-// queue
-const open=G.claims.filter(c=>c.st==='open').sort((a,b)=>a.due-b.due);$('#gQN').textContent=open.length+' open';
-$('#gQ').innerHTML=open.length?open.slice(0,12).map(c=>{const t=tainted(c),held=t&&G.up.has('gate'),best=channels[c.c[0]],left=c.due-G.wk;
-return`<div class="item ${t?'bad':''}"><div class="row" style="justify-content:space-between"><b>${c.id} · ${fmt(c.amt)}</b>${held?pill('Held by trust gate','r'):t?pill('Source feed failing','r'):pill(left<=0?'Due this week':left+' wk to deadline',left<=0?'a':'n')}</div><div class="mut">${E(c.cn)} · ${E(c.p)} · ${E(c.c[0])} ${E(c.c[1])}</div>
-<div class="chs">${chList.map(ch=>`<button data-w="${c.id}" data-ch="${ch}" class="${G.up.has('loop')&&ch===best?'best':''}" ${held||G.ops<1||G.over?'disabled':''}>${ch}</button>`).join('')}</div></div>`}).join('')+(open.length>12?`<p class="mut">+${open.length-12} more queued</p>`:''):`<p class="mut">${G.wk===0?'Start the week to receive claims.':'Queue clear. End the week for more.'}</p>`;
-// decision
-$('#gDec').innerHTML=G.card?`<div class="card decision" style="margin-bottom:16px"><div class="eb">Stakeholder decision</div><h3>${E(CARDS[G.card].t)}</h3>${CARDS[G.card].o.map((o,i)=>`<button class="opt" data-dec="${i}">${E(o[0])}</button>`).join('')}</div>`:'';
-// shop
-$('#gShop').innerHTML=UP.map(([k,n,c,d])=>`<div class="item up ${G.up.has(k)?'own':''}"><div><b>${E(n)}</b><div class="mut">${E(d)}</div></div>${G.up.has(k)?pill('Shipped','g'):`<button data-buy="${k}" ${G.eng<c||G.wk===0||G.over?'disabled':''}>${c} pts</button>`}</div>`).join('');
-$('#gLog').innerHTML=G.log.join('');
-const b=store.get('rr-board');if(b&&b.length)$('#gBoard').innerHTML=`<div class="scroll"><table><thead><tr><th>#</th><th>Score</th><th>Title</th><th>Recovered</th><th>Trust</th><th>Date</th></tr></thead><tbody>${b.map((r,i)=>`<tr><td>${i+1}</td><td><b>${+r.s}</b></td><td>${E(r.t)}</td><td>${fmt(+r.cash)}</td><td>${+r.trust}%</td><td>${E(r.d)}</td></tr>`).join('')}</tbody></table></div>`;
-if(!G.over)$('#gEnd').innerHTML=''}
-$('#play').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-if(d.w)work(d.w,d.ch);else if(d.fix)fix(+d.fix,+d.o);else if(d.buy)buy(d.buy);else if(d.onb)onb(d.onb);else if(d.dec)decide(+d.dec)});
-$('#gAdv').onclick=advance;$('#gNew').onclick=newGame;
-$('#howTo').innerHTML=`<ol style="margin:0;padding-left:20px">${['Each week brings denied claims from live clients, and sometimes a broken feed.','Route each claim to a channel. The right one (rebill, portal, voice AI, appeal or human) recovers more at lower cost. Agent capacity is limited.','A claim from a broken feed is a trap. Working it means the agent acts on bad data and client trust drops. Fix the incident, or ship the Trust gate.','Spend engineering points on incident fixes, platform investments and onboarding. Investments pay off every week after.','Stakeholder decisions arrive in weeks 3, 6 and 9. They are real tradeoffs.','Score = dollars recovered + trust + clients live + XP, minus bad actions and missed deadlines.'].map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ol>`;
-$('#gHow').onclick=()=>{const h=$('#howTo');h.hidden=!h.hidden;$('#gHow').setAttribute('aria-expanded',!h.hidden)};
+/* ============ payers ============ */
+const payers=[
+ {n:'UnitedHealthcare',sh:'UHC',mix:24,days:[28,29,31,30,32,34,33,35,38,41,44,47],rate:[8.1,8.4,8.0,8.6,9.2,9.8,10.4,11.1,12.0,12.8,13.4,14.2]},
+ {n:'Aetna',sh:'AET',mix:17,days:[24,25,24,26,25,27,26,28,27,29,28,30],rate:[6.8,7.0,6.9,7.2,7.1,7.4,7.3,7.6,7.5,7.8,7.7,8.0]},
+ {n:'Cigna',sh:'CIG',mix:12,days:[31,30,32,31,33,32,34,33,35,34,36,35],rate:[9.4,9.1,9.6,9.3,9.8,9.5,10.0,9.7,10.2,9.9,10.4,10.1]},
+ {n:'BCBS Texas',sh:'BCBS',mix:19,days:[22,23,22,24,23,25,24,26,25,27,26,28],rate:[5.9,6.1,6.0,6.3,6.2,6.5,6.4,6.7,6.6,6.9,6.8,7.1]},
+ {n:'Humana',sh:'HUM',mix:9,days:[26,27,26,28,27,29,28,30,29,31,30,32],rate:[7.6,7.8,7.7,8.0,7.9,8.2,8.1,8.4,8.3,8.6,8.5,8.8]},
+ {n:'Medicare Part B',sh:'MCR',mix:14,days:[16,16,17,16,17,16,18,17,18,17,19,18],rate:[4.2,4.3,4.1,4.4,4.2,4.5,4.3,4.6,4.4,4.7,4.5,4.8]},
+ {n:'Texas Medicaid',sh:'MCD',mix:5,days:[34,35,36,35,37,36,38,37,39,38,40,39],rate:[11.2,11.5,11.3,11.8,11.6,12.1,11.9,12.4,12.2,12.7,12.5,13.0]}
+];
+const pdrift=[
+ {p:'UnitedHealthcare',s:'Prior-auth requirement extended to 14 additional outpatient CPT codes',seen:'Week 38',n:1840,usd:2960000,conf:'High',why:'CO-197 denials on those codes rose from 11 to 184 per week with no change in our submissions. The codes cluster in one policy bulletin family.',act:'Add the 14 codes to the pre-submission auth check and brief the three affected clients before their next schedule build.'},
+ {p:'Aetna',s:'Timely filing window shortened 120 → 90 days on commercial plans',seen:'Week 35',n:410,usd:680000,conf:'High',why:'CO-29 denials now cluster at day 91–119, a band that was previously clean.',act:'Move the filing-deadline alert from day 100 to day 75 for Aetna commercial.'},
+ {p:'Cigna',s:'Bundling logic now rejects modifier 25 on same-day E/M with procedure',seen:'Week 40',n:620,usd:410000,conf:'Medium',why:'CO-97 denials up 3.1x on a narrow code pair. Could also be a coding change at one client — not yet separable.',act:'Hold the recommendation. Split by client for two more weeks to rule out a single-source coding change.'},
+ {p:'BCBS Texas',s:'Median days-to-pay improved 26 → 22 after their platform migration',seen:'Week 33',n:3100,usd:0,conf:'High',why:'Remit timing tightened across all clients simultaneously, which points to the payer rather than to us.',act:'Lower the follow-up trigger for BCBS from day 30 to day 26 so we stop working claims that are simply in flight.'},
+ {p:'Texas Medicaid',s:'Eligibility responses increasingly return AAA-72 on valid members',seen:'Week 41',n:890,usd:220000,conf:'Low',why:'Could be a gateway fault on our side rather than a payer change. Our own 271 contract is breaching intermittently.',act:'Do not surface. Fix our eligibility connector first, then re-measure — this is exactly the case where a premature alert costs credibility.'}
+];
 
-// =====================================================================
-// EXPLORE MODULES
-// =====================================================================
-let inc='';
-const sig=[];payers.forEach((p,pi)=>carcs.forEach((c,ci)=>{if(R()<.42)return;const b=20+R()*80,w=Array.from({length:12},()=>Math.round(b+(R()-.5)*b*.3));if((pi+ci)%5===0)w[11]=Math.round(b*(1.7+R()*.8));const m=w.slice(0,11).reduce((a,x)=>a+x,0)/11,sd=Math.sqrt(w.slice(0,11).reduce((a,x)=>a+(x-m)**2,0)/11)||1,amt=900+R()*2600;sig.push({p,c,w,m,z:(w[11]-m)/sd,usd:Math.max(0,w[11]-m)*amt,cl:['nh','lk','sv','cr'][(pi+ci)%4]})}));
-const claims=Array.from({length:22},(_,i)=>{const c=carcs[Math.floor(R()*carcs.length)],cl=clients[Math.floor(R()*4)];return{id:'CLM-'+(48210+i*37),cl:cl.id,p:payers[Math.floor(R()*6)],c,amt:Math.round(600+R()*14000),age:Math.round(8+R()*110),ch:channels[c[0]],st:'Queued',src:c[4]}});
-$('#inc').innerHTML='<option value="">No incident</option>'+Object.entries(incidents).map(([k,v])=>`<option value="${k}">${E(v.t)}</option>`).join('');
-const bad=(cl,src)=>{const I=incidents[inc];return !!I&&I.c===cl&&I.f===src};
-$('#inc').onchange=e=>{inc=e.target.value;all()};
-function overview(){const tot=claims.reduce((a,c)=>a+c.amt,0),gated=claims.filter(c=>bad(c.cl,c.src)).reduce((a,c)=>a+c.amt,0),done=claims.filter(c=>c.st==='Recovered').reduce((a,c)=>a+c.amt,0);
-$('#ovKpi').innerHTML=[[fmt(tot-gated-done),'cleared to act'],[fmt(gated),'held: source data failed contract'],[fmt(done),'recovered this session'],[`${clients.filter(c=>c.st===4).length} live · ${clients.filter(c=>c.st<4).length} onboarding`,'health systems'],[stageMed.reduce((a,x)=>a+x,0)+' days','median contract → first trusted insight']].map(([b,s])=>`<div class="card kpi"><b>${b}</b><span>${s}</span></div>`).join('');
-$('#ovTrust').innerHTML=bars([['Cleared to act',tot-gated-done,fmt(tot-gated-done)],['Held by contract',gated,fmt(gated)],['Recovered',done,fmt(done)]],tot);
-$('#ovBreak').innerHTML=bars(clients.filter(c=>c.st<4).map(c=>[c.n+' · '+stages[c.st],c.d,c.d+' days']).sort((a,b)=>b[1]-a[1]),40,'--amb')+'<p class="mut">Mapping is the longest stage. Reusable EHR templates are the biggest lever.</p>';
-$('#ovFlow').innerHTML=['EHR + 837/835 land','Contract check','Map to claim model','Signal detected','Recommended action','Agent or voice AI acts','Outcome written back'].map((s,i)=>`<span class="pill ${i===1?'g':'n'}" style="font-size:13px;padding:6px 10px">${i+1}. ${s}</span>`).join('')}
-function onboard(){$('#obT').innerHTML=clients.map(c=>`<tr><td><b>${E(c.n)}</b><div class="mut">${fmt(c.np)} net patient revenue</div></td><td>${E(c.ehr)}</td><td>${E(c.ch)}</td><td>${pill(stages[c.st],c.st===4?'g':c.st>=2?'a':'n')}</td><td>${c.d}</td><td style="min-width:110px"><div class="bar"><i style="width:${c.map}%"></i></div><span class="mut">${c.map}%</span></td><td>${c.bl?E(c.bl):'<span class="mut">none</span>'}</td></tr>`).join('');
-$('#obStage').innerHTML=bars(stages.slice(0,4).map((s,i)=>[s,stageMed[i],stageMed[i]+' days']),20,'--amb');
-const n=+$('#obN').value;$('#obNv').textContent=n;const w=Math.min(n,4)*19+Math.max(0,n-4)*7,wo=n*19;$('#obReuse').innerHTML=bars([['Mapping days, no templates',wo],['Mapping days, reusable templates',w]],wo)+`<p class="mut">Saves about <b>${wo-w} engineer-days</b> a quarter at ${n} clients (assumes 19 days for a new EHR, 7 for a known one).</p>`}
-$('#obN').oninput=onboard;
-function feeds(){const I=incidents[inc];$('#fdGrid').innerHTML=feedsBase.map(f=>{const b=I&&I.f===f.id,fr=b?I.fr:f.fr,co=b?I.co:f.co;return`<div class="card" style="${b?'border-color:var(--red)':''}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${E(f.n)}</h3>${pill(b?'Breached':'Passing',b?'r':'g')}</div><div class="mut" style="margin-top:8px">Freshness ${fr}h of ${f.sla}h SLA</div><div class="bar"><i style="width:${Math.min(100,fr/f.sla*100)}%;background:var(${fr>f.sla?'--red':'--ok'})"></i></div><div class="mut" style="margin-top:6px">Completeness ${co}% (floor 95%)</div><div class="bar"><i style="width:${co}%;background:var(${co<95?'--red':'--ok'})"></i></div><div class="mut" style="margin-top:6px">Schema ${E(f.sv)} · PHI tagged</div></div>`}).join('');
-$('#blast').innerHTML=I?`<h3>Blast radius at ${E(clients.find(c=>c.id===I.c).n)}: ${I.hit.map(E).join(', ')}</h3><p>${E(I.why)}</p><b>What the platform does automatically</b><ol style="padding-left:20px">${I.auto.map(x=>`<li>${E(x)}</li>`).join('')}</ol>`:'<b>All contracts passing.</b> <span class="mut">Choose a scenario on Overview to see how the platform contains it.</span>'}
-const maps={'Epic Clarity':[['CLARITY_TDL_TRAN.TX_ID','claim_line.source_txn_id','Direct','No','Mapped'],['HSP_ACCOUNT.HSP_ACCOUNT_ID','encounter.account_id','Direct','Yes','Mapped'],['PATIENT.PAT_MRN_ID','patient.mrn','Hash for analytics','Yes','Mapped'],['CLM_VALUES.CLM_ICN','claim.payer_claim_id','Trim, upper','No','Mapped'],['BDC_INFO.BDC_RSN_CODE','denial.carc','Crosswalk to X12 CARC','No','Mapped'],['ZC_PAYOR.PAYOR_NAME','payer.payer_id','Payer master lookup','No','Needs review']],'Oracle Health (Cerner)':[['ENCOUNTER.FIN_NBR','encounter.account_id','Direct','Yes','Mapped'],['PERSON_ALIAS.ALIAS','patient.mrn','Filter alias type MRN','Yes','Mapped'],['CHARGE.CHARGE_ITEM_ID','claim_line.source_txn_id','Direct','No','Mapped'],['BILL_REC.BILL_NBR','claim.claim_control_no','Direct','No','Mapped'],['CUSTOM_CDM.CODE','claim_line.cpt','Custom charge code table','No','Unmapped'],['HEALTH_PLAN.PLAN_NAME','payer.payer_id','Payer master lookup','No','Needs review']],'X12 835 ERA':[['CLP01','claim.claim_control_no','Direct','No','Mapped'],['CLP07','claim.payer_claim_id','Direct','No','Mapped'],['CAS*CO*197','denial.carc','Group + reason code','No','Mapped'],['SVC03','remit_line.paid_amt','Decimal','No','Mapped'],['NM1*QC','patient.name','Tokenize','Yes','Mapped'],['N1*PR','payer.payer_id','Payer ID crosswalk','No','Needs review']],'athenaOne API':[['claimid','claim.source_claim_id','Direct','No','Mapped'],['patientid','patient.source_id','Hash for analytics','Yes','Mapped'],['denialreasoncode','denial.carc','Crosswalk','No','Mapped'],['primaryinsurancepackageid','payer.payer_id','Payer master lookup','No','Mapped'],['transactiontype','claim_line.txn_type','Enum map','No','Mapped']]};
-$('#mapSrc').innerHTML=Object.keys(maps).map(k=>`<option>${E(k)}</option>`).join('');
-function model(){const m=maps[$('#mapSrc').value],ok=m.filter(r=>r[4]==='Mapped').length;$('#mapCov').textContent=`${Math.round(ok/m.length*100)}% auto-mapped`;$('#mapT').innerHTML=m.map(r=>`<tr><td><code>${E(r[0])}</code></td><td><code>${E(r[1])}</code></td><td>${E(r[2])}</td><td>${r[3]==='Yes'?pill('PHI','a'):'<span class="mut">No</span>'}</td><td>${pill(r[4],r[4]==='Mapped'?'g':r[4]==='Unmapped'?'r':'a')}</td></tr>`).join('');$('#life').innerHTML=['Patient','Encounter','Charge','Claim (837)','Ack (277CA)','Remit (835)','Denial (CARC/RARC)','Recovery action','Outcome'].map(s=>`<span class="pill n" style="font-size:13px;padding:6px 10px">${s}</span>`).join('→')}
-$('#mapSrc').onchange=model;
-let selS=null;
-function intel(){const z=+$('#z').value;$('#zv').textContent=z;const g=$('#gate').checked;$('#sgT').innerHTML=[...sig].sort((a,b)=>b.z-a.z).slice(0,14).map(o=>{const h=g&&bad(o.cl,o.c[4]),hit=o.z>=z,mx=Math.max(...o.w);return`<tr data-k="${sig.indexOf(o)}" tabindex="0" style="cursor:pointer" class="${hit&&!h?'hit':''}"><td>${E(o.p)}</td><td>${E(o.c[0])} <span class="mut">${E(o.c[1])}</span></td><td><span style="display:flex;gap:2px;align-items:end;height:26px;width:110px">${o.w.map((x,i)=>`<i style="flex:1;height:${x/mx*100}%;background:var(${i===11?'--red':'--mut'})"></i>`).join('')}</span></td><td>${o.w[11]} vs ${o.m.toFixed(0)}</td><td>${o.z.toFixed(1)}</td><td>${fmt(o.usd)}</td><td>${!hit?pill('Normal','n'):h?pill('Held: feed failing','r'):pill('Recommended','g')}</td></tr>`}).join('');
-$('#sgT').querySelectorAll('tr').forEach(t=>{const f=()=>{selS=+t.dataset.k;sgD()};t.onclick=f;t.onkeydown=e=>{if(e.key==='Enter')f()}});sgD()}
-function sgD(){if(selS==null)selS=sig.indexOf([...sig].sort((a,b)=>b.z-a.z)[0]);const o=sig[selS],cl=clients.find(c=>c.id===o.cl),h=bad(o.cl,o.c[4]);$('#sgD').innerHTML=`<h3>${E(o.p)} · ${E(o.c[0])} ${E(o.c[1])} at ${E(cl.n)}</h3><p>${o.w[11]} denials this week against a ${o.m.toFixed(0)} baseline: about <b>${fmt(o.usd)}</b> billed at risk.</p><div class="grid"><div><b>Likely cause</b><p>${E(o.c[3])}</p></div><div><b>Recommended action</b><p>${E(o.c[2])}</p></div><div><b>Prevent next time</b><p>Send the pattern to front-end teams so it's fixed at the source.</p></div></div><p class="mut">Evidence: ${E(feedsBase.find(f=>f.id===o.c[4]).n)} → canonical.claim_remit → signal · ${h?'<b style="color:var(--red)">held: source feed failing its contract</b>':'source feed passing'}</p>`}
-$('#z').oninput=intel;$('#gate').onchange=intel;
-function recover(){const f=$('#rcF').value,q=claims.filter(c=>c.st==='Queued'),exp=q.filter(c=>!bad(c.cl,c.src)).reduce((a,c)=>a+c.amt*yieldBy[c.ch],0),rec=claims.filter(c=>c.st==='Recovered').reduce((a,c)=>a+c.amt,0);
-$('#rcK').innerHTML=[[fmt(exp),'expected recovery in queue'],[fmt(rec),'recovered'],['$'+q.reduce((a,c)=>a+costBy[c.ch],0),'est. cost to work queue'],[claims.filter(c=>bad(c.cl,c.src)).length,'claims held by trust gate']].map(([b,s])=>`<div class="card kpi"><b>${b}</b><span>${s}</span></div>`).join('');
-$('#rcT').innerHTML=claims.filter(c=>!f||c.ch===f).map(c=>{const h=bad(c.cl,c.src);return`<tr><td><b>${c.id}</b><div class="mut">${E(clients.find(x=>x.id===c.cl).n)}</div></td><td>${E(c.p)}</td><td>${E(c.c[0])}</td><td>$${c.amt.toLocaleString()}</td><td>${c.age}d</td><td>${E(c.ch)}</td><td>${h?pill('Held','r'):pill('Clear','g')}</td><td>${pill(c.st,c.st==='Recovered'?'g':c.st==='Denied again'?'r':c.st==='Queued'?'n':'a')}</td><td>${c.ch==='Voice AI call'&&c.st==='Queued'?`<button data-call="${c.id}" ${h?'disabled':''}>Call</button>`:''}</td></tr>`}).join('');
-$('#rcT').querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>call(b.dataset.call))}
-$('#rcF').onchange=recover;
-$('#rcRun').onclick=()=>{let n=0,h=0;claims.filter(c=>c.st==='Queued').slice(0,6).forEach(c=>{if(bad(c.cl,c.src)){h++;return}n++;c.st=R()<yieldBy[c.ch]?'Recovered':'Denied again'});$('#rcMsg').textContent=`Worked ${n} claims${h?`, skipped ${h} on failing data`:''}.`;all()};
-let callT=null;
-function call(id){const c=claims.find(x=>x.id===id);clearInterval(callT);const L=[['Agent',`Calling ${c.p} provider services about claim ${c.id}, billed $${c.amt.toLocaleString()}, denial ${c.c[0]}.`],['IVR','Please say or enter the NPI and claim number.'],['Agent','Entering NPI and payer claim ID from the canonical claim record.'],['Rep',`I see that claim, denied ${c.c[0]}: no authorization on file.`],['Agent','Our eligibility feed shows an auth issued two days before the service date. Could it be under a different reference?'],['Rep','Found it, filed under the facility. I can reprocess.'],['Agent','Please confirm the reference number and expected turnaround.'],['Rep','Reference RP-7731, 14 to 21 days.'],['System','Outcome written back: reprocess requested, follow-up on day 21, transcript stored with PHI redacted.']];
-let i=0;$('#call').innerHTML=`<h3>Voice AI payer call · ${c.id}</h3><div id="tx"></div>`;callT=setInterval(()=>{if(i>=L.length){clearInterval(callT);c.st='Pending payer';all();return}const[w,t]=L[i++];$('#tx').insertAdjacentHTML('beforeend',`<p style="margin:6px 0"><b>${w}:</b> ${E(t)}</p>`)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:700)}
-const usage=clients.filter(c=>c.st>=3).map(c=>({c,api:Math.round(2e3+R()*4e4),act:Math.round(35+R()*55),dv:Math.round(80+R()*900),tk:Math.round(R()*9)}));
-function usageV(){const I=incidents[inc];$('#usT').innerHTML=usage.map(u=>{const tk=u.tk+(I&&I.c===u.c.id?6:0),h=u.act>60&&tk<4?['Healthy','g']:u.act<45||tk>=6?['At risk','r']:['Watch','a'];return`<tr><td><b>${E(u.c.n)}</b></td><td>${u.api.toLocaleString()}</td><td style="min-width:110px"><div class="bar"><i style="width:${u.act}%"></i></div><span class="mut">${u.act}%</span></td><td>${u.dv}</td><td>${tk}</td><td>${pill(...h)}</td></tr>`}).join('');
-$('#usTab').innerHTML=bars([['claim_remit',92],['denial',78],['ar_aging',61],['payer_contract_rate',34],['agent_outcome',22]],100);
-$('#usIns').innerHTML=['A low alert action rate means low trust or low relevance. Check that client\'s contract breaches before tuning models.','agent_outcome is rarely queried: the feedback loop exists but isn\'t used. Surface it in Intelligence.','payer_contract_rate drives underpayment recovery; its usage justifies prioritizing fee schedule loading.','Stale-data tickets track incidents almost one to one. Every breach caught first is a ticket avoided.'].map(x=>`<li style="margin:6px 0">${E(x)}</li>`).join('')}
-const fields=[['patient.name','PHI'],['patient.mrn','PHI'],['patient.dob','PHI'],['claim.payer_claim_id','Operational'],['claim_line.cpt','Operational'],['denial.carc','Operational'],['remit_line.paid_amt','Financial'],['call.transcript','PHI (redacted)']];
-const acc={'Denial analyst':{PHI:'Masked',Operational:'Full',Financial:'Full','PHI (redacted)':'Full'},'Voice AI agent':{PHI:'Per-claim, purpose-bound',Operational:'Full',Financial:'Read','PHI (redacted)':'Write'},'Data engineer':{PHI:'Tokenized',Operational:'Full',Financial:'Full','PHI (redacted)':'None'},'Customer success':{PHI:'None',Operational:'Aggregates',Financial:'Aggregates','PHI (redacted)':'None'}};
-function gov(){const r=$('#role').value;$('#gvT').innerHTML=fields.map(([f,c])=>{const a=acc[r][c];return`<tr><td><code>${f}</code></td><td>${E(c)}</td><td>${pill(a,a==='None'?'r':/^(Full|Write|Read)/.test(a)?'g':'a')}</td></tr>`}).join('');
-const L=[['09:02','voice-agent-07','Read patient.mrn','CLM-48247','Payer call, claim reprocess'],['09:04','voice-agent-07','Write call.transcript','CLM-48247','Redacted transcript stored'],['09:15','j.ortiz (analyst)','Query denial','St. Vale, CO-197','Signal review'],['09:31','pipeline','Quarantine batch','Epic Clarity, Northbridge','Schema contract breach'],['10:08','m.chen (data eng)','Read tokenized patient','Crestview mapping','Mapping QA']];if(inc)L.unshift(['now','contract-monitor','Hold signals and agent queues',incidents[inc].t,'Automatic trust gate']);
-$('#auT').innerHTML=L.map(r=>`<tr>${r.map(x=>`<td>${E(x)}</td>`).join('')}</tr>`).join('')}
-$('#role').onchange=gov;
-$('#rdCols').innerHTML=[['Now (Q1)',['Contracts on 835, 837 and EHR extract for every live client','Trust gate consumed by Agents and voice AI queues','Freshness banner in client-facing Intelligence']],['Next (Q2)',["Reusable mapping templates per EHR (Epic first: it's most clients)",'Payer master and payer ID crosswalk as a shared service','Idempotent loads and dedupe on claim control number']],['Later (H2)',['Agent outcomes as labels that retrain prioritization','Self-serve contracts for implementation teams','Underpayment detection from contract fee schedules']]].map(([h,l])=>`<div class="card"><h3>${h}</h3><ul style="padding-left:20px;margin:0">${l.map(x=>`<li style="margin:6px 0">${E(x)}</li>`).join('')}</ul></div>`).join('');
-$('#dec').innerHTML=[['Suppress signals on failing feeds, or just warn?','Hold only the affected client and source pairs, and label them as held. Trust matters more than one missed spike, and nothing disappears silently.'],['z-score or seasonal model for denial spikes?','Start with z-score, which clients can follow. Add seasonality once each client has 12+ months of history.'],['Build or buy ingestion?','Buy generic connectors and observability. Build the RCM contracts, canonical model and payer master: they are the moat.'],['One shared canonical model, or per-client forks?','A shared model with per-client extension columns. Forks multiply the work on every product feature.'],['Pause agents on stale data, or let them run?','Pause, don\'t cancel. A wrong payer call costs goodwill and staff time; a six-hour delay costs very little.']].map(([q,a])=>`<details style="margin:8px 0"><summary style="font-weight:600;cursor:pointer;min-height:28px">${E(q)}</summary><p>${E(a)}</p></details>`).join('');
-$('#tree').innerHTML=`<div class="grid">${[['Days to first trusted insight','North star'],['Onboarding days per client','Scale'],['% feeds meeting contract','Trust'],['Incidents caught before the client','Trust'],['% claims auto-mapped','Coverage'],['Agent actions on failing data (target 0)','Safety'],['Recovered $ per client per month','Revenue'],['Cost to collect per claim','Efficiency']].map(([a,b])=>`<div class="card" style="background:var(--bg)"><span class="mut">${b}</span><div><b>${a}</b></div></div>`).join('')}</div>`;
-$('#mapGame').innerHTML=[['Engineering points','A small data platform team: every sprint is a tradeoff between incidents, investments and onboarding'],['Trust meter','Whether RCM directors believe the numbers and let agents act'],['Trap claims on broken feeds','Agents acting on stale or corrupt data: the most expensive failure'],['Platform investments','Contracts, idempotent loads, templates and a payer master that pay off every week after'],['Channel routing','Matching each denial to the cheapest action that works, which lowers cost to collect'],['Onboarding pipeline','Scaling to more health systems; Epic templates compound'],['Stakeholder decisions','Sales promises, headcount asks and one-off reports versus the roadmap']].map(([a,b])=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('');
+/* ============ denial taxonomy ============ */
+const codes=[
+ {c:'CO-197',d:'No prior authorisation',cause:'Auth not obtained or not visible',prev:true,src:'auth',fix:'Pre-submission auth check',chan:'appeal',win:0.58},
+ {c:'CO-16',d:'Missing or invalid information',cause:'Registration data incomplete',prev:true,src:'clarity',fix:'Front-end field validation',chan:'rebill',win:0.81},
+ {c:'CO-45',d:'Charge exceeds fee schedule',cause:'Contract rate mismatch',prev:false,src:'fee',fix:'Fee schedule sync',chan:'portal',win:0.34},
+ {c:'CO-29',d:'Filing deadline expired',cause:'Claim aged past payer window',prev:true,src:'837',fix:'Deadline alerting',chan:'appeal',win:0.22},
+ {c:'PR-204',d:'Not covered under plan',cause:'Coverage misread at registration',prev:true,src:'271',fix:'Real-time eligibility',chan:'rebill',win:0.47},
+ {c:'CO-11',d:'Diagnosis inconsistent with procedure',cause:'Coding mismatch',prev:true,src:'clarity',fix:'Coding edit at charge entry',chan:'rebill',win:0.72},
+ {c:'CO-97',d:'Service bundled into another',cause:'Modifier omitted',prev:true,src:'837',fix:'Modifier logic in scrubber',chan:'appeal',win:0.51},
+ {c:'CO-18',d:'Duplicate claim',cause:'Resubmission without correction',prev:true,src:'837',fix:'Idempotent submission',chan:'auto',win:0.93},
+ {c:'CO-22',d:'Coordination of benefits',cause:'Secondary payer unknown',prev:false,src:'271',fix:'COB discovery at intake',chan:'voice',win:0.44},
+ {c:'CO-109',d:'Not covered by this payer',cause:'Wrong payer billed',prev:true,src:'271',fix:'Eligibility-driven payer selection',chan:'rebill',win:0.68}
+];
+const channels=[
+ {id:'auto',n:'Auto-correct & rebill',cost:0.40,yield:0.74,min:2,desc:'Deterministic fix, no human and no call.'},
+ {id:'rebill',n:'Rebill with correction',cost:1.80,yield:0.69,min:4,desc:'Structured correction from canonical data.'},
+ {id:'portal',n:'Portal status check',cost:2.60,yield:0.41,min:6,desc:'Automated portal lookup before escalating.'},
+ {id:'voice',n:'Voice AI payer call',cost:6.90,yield:0.63,min:11,desc:'Agent calls the payer. Only worth it when a conversation is genuinely required.'},
+ {id:'appeal',n:'Appeal packet',cost:12.40,yield:0.56,min:22,desc:'Generated packet with clinical attachments; human signs off.'},
+ {id:'human',n:'Human specialist',cost:24.00,yield:0.78,min:38,desc:'The expensive fallback. Reserved for genuinely ambiguous cases.'}
+];
+const chby=id=>channels.find(c=>c.id===id);
+</script>
+<script>
+"use strict";
+/* ============ connectors ============ */
+const connectors=[
+ {n:'Epic (Clarity + FHIR)',kind:'EHR',auth:'Client-hosted replica + SMART backend',cad:'Nightly batch, 6h SLA',back:'Full history',clients:3,quirk:'Every client has a different Clarity customisation. Version upgrades rename columns without notice — the single biggest source of schema drift we see.',eff:'High',cov:92},
+ {n:'Oracle Cerner Millennium',kind:'EHR',auth:'Client SFTP + HealtheIntent',cad:'Daily, capped 24h',back:'18 months',clients:1,quirk:'Extract cadence is set by a client-side job we do not control, so a 6h freshness SLA is not achievable. The contract has to say 26h and mean it.',eff:'High',cov:74},
+ {n:'athenahealth',kind:'EHR',auth:'OAuth2, vendor-hosted API',cad:'Near real-time, 2h SLA',back:'Full history',clients:2,quirk:'Cleanest of the EHRs. Rate limits are the only real constraint, and they are documented.',eff:'Low',cov:97},
+ {n:'eClinicalWorks',kind:'EHR',auth:'Direct SQL to on-prem replica',cad:'4x daily, 12h SLA',back:'36 months',clients:1,quirk:'No change notification at all. We detect schema changes by hashing the information_schema every run.',eff:'Medium',cov:81},
+ {n:'NextGen',kind:'EHR',auth:'Not yet connected',cad:'—',back:'—',clients:0,quirk:'Delta Valley would be our first. Nothing reusable exists yet, so the first one carries the full build cost.',eff:'Unknown',cov:0},
+ {n:'Change Healthcare',kind:'Clearinghouse',auth:'SFTP + X12 5010',cad:'837 4h, 835 24h',back:'24 months',clients:3,quirk:'835 delivery is the weak point: files arrive in cycles and a missed cycle is silent unless we check for absence.',eff:'Medium',cov:95},
+ {n:'Availity',kind:'Clearinghouse',auth:'REST + SFTP',cad:'837 2h, 835 18h',back:'24 months',clients:2,quirk:'Good API coverage for eligibility; 835 still arrives as files.',eff:'Low',cov:96},
+ {n:'Waystar',kind:'Clearinghouse',auth:'SFTP + API',cad:'837 4h, 835 24h',back:'12 months',clients:2,quirk:'Acknowledgement format differs subtly from Change, so 277CA parsing is forked.',eff:'Medium',cov:89},
+ {n:'Office Ally',kind:'Clearinghouse',auth:'SFTP only',cad:'837 6h, 835 36h',back:'6 months',clients:1,quirk:'No API at all. Shortest retention of any partner, which limits how far back we can reconcile.',eff:'High',cov:72},
+ {n:'Payer portals (8 payers)',kind:'Payer',auth:'Credentialed automation',cad:'Best effort, 18h SLA',back:'None',clients:5,quirk:'Breaks on any payer UI change. This is a maintenance tax, not a feature — the long-term answer is 276/277 and API coverage wherever a payer offers it.',eff:'High',cov:61},
+ {n:'Payer APIs (3 payers)',kind:'Payer',auth:'OAuth2',cad:'Real-time',back:'None',clients:5,quirk:'Only three of our eight payers offer a usable claim-status API. Growing that count is a partnerships problem as much as an engineering one.',eff:'Low',cov:38}
+];
+const CAPS=['Claim status','Remit detail','Eligibility','Prior auth','Fee schedule','Write-back'];
+const capMatrix=[
+ ['Epic (Clarity + FHIR)','full','partial','full','partial','none','partial'],
+ ['Oracle Cerner Millennium','partial','none','full','none','none','none'],
+ ['athenahealth','full','partial','full','full','partial','full'],
+ ['eClinicalWorks','partial','none','partial','none','none','none'],
+ ['Change Healthcare','full','full','full','partial','none','none'],
+ ['Availity','full','full','full','full','none','none'],
+ ['Waystar','full','full','partial','partial','none','none'],
+ ['Office Ally','partial','full','none','none','none','none'],
+ ['Payer portals (8 payers)','full','partial','partial','full','none','none'],
+ ['Payer APIs (3 payers)','full','none','full','partial','partial','none']
+];
 
-function all(){overview();onboard();feeds();model();intel();recover();usageV();gov()}
-all();newGame();route();
+/* ============ canonical model ============ */
+const entities=['patient','coverage','encounter','charge','claim','claim_line','acknowledgement','remittance','remit_line','denial','recovery_action'];
+const maps={
+ 'Epic Clarity':[
+  ['PAT_ID','patient.source_id','direct','Yes','Mapped'],['PAT_MRN_ID','patient.mrn','tokenise','Yes','Mapped'],
+  ['PAT_NAME','patient.name','tokenise','Yes','Mapped'],['BIRTH_DATE','patient.dob','date','Yes','Mapped'],
+  ['PAT_ENC_CSN_ID','encounter.source_id','direct','No','Mapped'],['CONTACT_DATE','encounter.service_date','date','No','Mapped'],
+  ['DEPARTMENT_ID','encounter.department','lookup','No','Mapped'],['PROC_CODE','charge.cpt','direct','No','Mapped'],
+  ['MODIFIER_ONE','charge.modifier[0]','direct','No','Mapped'],['QUANTITY','charge.units','numeric','No','Mapped'],
+  ['CHG_AMOUNT','charge.billed','currency','No','Drifted'],['SERVICE_AREA_ID','charge.service_line','lookup','No','Mapped'],
+  ['COVERAGE_ID','coverage.source_id','direct','Yes','Mapped'],['PAYOR_ID','coverage.payer','crosswalk','No','Mapped'],
+  ['BENEFIT_PLAN_ID','coverage.plan','crosswalk','No','Review'],['AUTH_NUM','encounter.auth_ref','direct','Yes','Unmapped'],
+  ['REFERRAL_ID','encounter.referral_ref','direct','Yes','Unmapped'],['PRIMARY_DX','charge.dx[0]','direct','No','Mapped']
+ ],
+ 'Oracle Cerner':[
+  ['PERSON_ID','patient.source_id','direct','Yes','Mapped'],['MRN','patient.mrn','tokenise','Yes','Mapped'],
+  ['ENCNTR_ID','encounter.source_id','direct','No','Mapped'],['REG_DT_TM','encounter.service_date','date','No','Mapped'],
+  ['CHARGE_ITEM_CD','charge.cpt','crosswalk','No','Review'],['CHARGE_AMT','charge.billed','currency','No','Mapped'],
+  ['HEALTH_PLAN_ID','coverage.payer','crosswalk','No','Review'],['AUTH_NBR','encounter.auth_ref','direct','Yes','Unmapped'],
+  ['DIAGNOSIS_CD','charge.dx[0]','direct','No','Mapped'],['MODIFIER_CD','charge.modifier[0]','crosswalk','No','Unmapped'],
+  ['ENCNTR_TYPE_CD','encounter.type','lookup','No','Mapped'],['FIN_NBR','claim.account_ref','direct','Yes','Mapped']
+ ],
+ 'athenahealth':[
+  ['patientid','patient.source_id','direct','Yes','Mapped'],['medicalrecordnumber','patient.mrn','tokenise','Yes','Mapped'],
+  ['appointmentid','encounter.source_id','direct','No','Mapped'],['servicedate','encounter.service_date','date','No','Mapped'],
+  ['procedurecode','charge.cpt','direct','No','Mapped'],['chargeamount','charge.billed','currency','No','Mapped'],
+  ['insurancepackageid','coverage.payer','crosswalk','No','Mapped'],['authorizationnumber','encounter.auth_ref','direct','Yes','Mapped'],
+  ['modifiers','charge.modifier','split','No','Mapped'],['diagnosiscodes','charge.dx','split','No','Mapped'],
+  ['claimid','claim.source_id','direct','No','Mapped'],['departmentid','encounter.department','lookup','No','Mapped']
+ ],
+ 'eClinicalWorks':[
+  ['patient_id','patient.source_id','direct','Yes','Mapped'],['acct_no','patient.mrn','tokenise','Yes','Mapped'],
+  ['enc_id','encounter.source_id','direct','No','Mapped'],['enc_date','encounter.service_date','date','No','Mapped'],
+  ['cpt_code','charge.cpt','direct','No','Mapped'],['fee','charge.billed','currency','No','Mapped'],
+  ['ins_id','coverage.payer','crosswalk','No','Review'],['auth_no','encounter.auth_ref','direct','Yes','Unmapped'],
+  ['mod1','charge.modifier[0]','direct','No','Mapped'],['icd1','charge.dx[0]','direct','No','Mapped'],
+  ['referring_prov','encounter.referring_npi','lookup','No','Unmapped']
+ ]
+};
+const unmappedCost={
+ 'encounter.auth_ref':'Blocks automated CO-197 appeals. Without it the agent cannot assert an auth exists, so every CO-197 goes to human review — the most expensive channel for the most common preventable denial.',
+ 'encounter.referral_ref':'Blocks referral-based denial prevention for specialist visits.',
+ 'charge.modifier[0]':'Blocks CO-97 bundling detection, which is 11% of denied dollars at this client.',
+ 'coverage.plan':'Degrades payer-plan level benchmarking to payer level only.',
+ 'encounter.referring_npi':'Prevents referring-provider denial attribution.',
+ 'charge.billed':'Currently drifted, not unmapped. Amounts land null for 29% of rows after the Epic upgrade, understating denial dollars.'
+};
+
+/* ============ generated claims ============ */
+rseed(991);
+const claims=[];
+for(let i=0;i<180;i++){
+ const cl=live()[Math.floor(rnd()*live().length)];
+ const code=codes[Math.floor(rnd()*codes.length)];
+ const p=payers[Math.floor(rnd()*payers.length)];
+ claims.push({
+  id:'CLM-'+(104000+i*13),cl:cl.id,cn:cl.n,p:p.n,code,
+  amt:Math.round(420+rnd()*14000),
+  age:Math.floor(rnd()*95),
+  dl:Math.floor(12+rnd()*110),
+  src:code.src,deps:[...new Set(['835',code.src])],st:'Queued',ch:code.chan
+ });
 }
+/* ============ signals ============ */
+rseed(5150);
+const signals=[];
+payers.forEach(p=>codes.forEach(c=>{
+ if(rnd()>0.42)return;
+ const cl=live()[Math.floor(rnd()*live().length)];
+ const base=6+rnd()*26;
+ const w=[];for(let i=0;i<11;i++)w.push(Math.max(1,Math.round(base+(rnd()-0.5)*base*0.62)));
+ const spike=rnd()<0.34?1.3+rnd()*1.35:1+(rnd()-0.5)*0.3;
+ const now=Math.max(1,Math.round(base*spike));w.push(now);
+ const m=w.slice(0,11).reduce((a,b)=>a+b,0)/11;
+ const sd=Math.sqrt(w.slice(0,11).reduce((a,b)=>a+(b-m)**2,0)/11)||1;
+ signals.push({p:p.n,c,cl:cl.id,cn:cl.n,w,m,sd,z:(now-m)/sd,usd:Math.round(now*(600+rnd()*2600)),src:c.src,deps:[...new Set(['835',c.src])]});
+}));
+signals.sort((a,b)=>b.z-a.z);
+const sigHeld=o=>(o.deps||[o.src]).some(d=>breach(o.cl,d));
+const sigBad=o=>(o.deps||[o.src]).find(d=>breach(o.cl,d));
+
+/* ============ client usage ============ */
+rseed(3300);
+const usage=live().map(c=>{
+ const api=Math.round(1800+rnd()*14000);
+ return{c,api,ack:Math.round(38+rnd()*58),upt:Math.round(22+rnd()*62),ep:Math.round(4+rnd()*11),tk:Math.floor(rnd()*7)};
+});
+const endpoints=[
+ {n:'/claims/denials',use:98,cost:'low'},{n:'/signals/recommendations',use:86,cost:'low'},
+ {n:'/claims/status',use:81,cost:'medium'},{n:'/eligibility/check',use:74,cost:'low'},
+ {n:'/remits/detail',use:62,cost:'medium'},{n:'/actions/ledger',use:41,cost:'low'},
+ {n:'/analytics/custom-export',use:18,cost:'high'},{n:'/legacy/v1/denial-feed',use:7,cost:'high'}
+];
+
+/* ============ governance ============ */
+const roles={
+ 'Denial analyst (client)':{why:'Works denials for their own organisation. Needs clinical and claim context, not full identifiers.',acc:{Direct:'Masked',Limited:'Read',None:'Full',Financial:'Read'}},
+ 'Voice AI agent':{why:'Needs just enough to authenticate on a payer call. Minimum necessary, enforced in code rather than policy.',acc:{Direct:'Scoped read',Limited:'Read',None:'Full',Financial:'Read'}},
+ 'Data engineer (Adonis)':{why:'Builds pipelines. Works against tokenised data; production PHI needs break-glass with a ticket.',acc:{Direct:'Tokenised',Limited:'Read',None:'Full',Financial:'Read'}},
+ 'Customer success (Adonis)':{why:'Needs aggregate health, never record-level PHI.',acc:{Direct:'None',Limited:'None',None:'Full',Financial:'Aggregate'}},
+ 'Client admin':{why:'Full access within their own organisation only. Tenant isolation is the hard boundary.',acc:{Direct:'Full (own org)',Limited:'Full (own org)',None:'Full',Financial:'Full (own org)'}}
+};
+const fields=[
+ ['patient.mrn','Direct'],['patient.name','Direct'],['patient.dob','Direct'],['patient.ssn_last4','Direct'],
+ ['coverage.member_id','Direct'],['encounter.service_date','Limited'],['encounter.department','None'],
+ ['charge.cpt','None'],['charge.dx','Limited'],['charge.billed','Financial'],
+ ['claim.control_number','Limited'],['remit.paid_amount','Financial'],['denial.carc','None'],['call.transcript','Direct']
+];
+const controls=[
+ ['Tenant isolation','Row-level security on every query path; enforced in the warehouse, not the application.','ok'],
+ ['PHI tagging at ingestion','Every field classified before it lands. Untagged fields fail the contract.','ok'],
+ ['Minimum necessary','Role and purpose both required; the agent gets a scoped token per call.','ok'],
+ ['Audit of agent reads','Every agent read logged with claim, purpose and data version.','ok'],
+ ['Transcript redaction','PHI stripped from voice transcripts before storage.','ok'],
+ ['BAA coverage','Signed with all four subprocessors currently in the path.','ok'],
+ ['Break-glass review','Engineer access to production PHI requires a ticket; reviewed weekly.','warn'],
+ ['De-identified benchmarking','Cross-client benchmarks need an expert-determination opinion before launch.','warn']
+];
+</script>
+<script>
+"use strict";
+/* ============ state ============ */
+let INC=0;
+const I=()=>incidents[INC];
+const breach=(clId,srcId)=>{const i=I();return !!i&&i.c===clId&&i.f===srcId};
+const feedState=f=>{const i=I();if(i&&i.f===f.id)return{fr:i.fr,co:i.co,bad:true};return{fr:f.fr,co:f.co,bad:false}};
+const held=c=>(c.deps||[c.src]).some(d=>breach(c.cl,d));
+const badDep=c=>(c.deps||[c.src]).find(d=>breach(c.cl,d));
+
+/* ============ nav ============ */
+const NAV=[
+ ['Orchestration',[['overview','Control tower'],['onboard','Onboarding'],['connect','Connectors'],['feeds','Data contracts'],['model','Claim model'],['lineage','Lineage']]],
+ ['Intelligence',[['intel','Signals'],['denials','Denial clusters'],['payer','Payer drift']]],
+ ['Agents',[['recover','Recovery queue'],['voice','Voice AI call'],['ledger','Action ledger']]],
+ ['Run the platform',[['usage','Client adoption'],['gov','Governance'],['econ','Cost to collect'],['road','Roadmap'],['sim','Simulation']]]
+];
+const ALLV=NAV.flatMap(g=>g[1].map(v=>v[0]));
+function buildNav(){
+ $('#pillnav').innerHTML=NAV.map(([g,vs])=>`<div class="pillar"><span>${E(g)}</span><div class="lnks">${vs.map(([id,l])=>`<a href="#${id}" data-v="${id}">${E(l)}</a>`).join('')}</div></div>`).join('');
+}
+function route(){
+ const h=location.hash.slice(1);
+ const v=ALLV.includes(h)?h:'overview';
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id===v));
+ $$('#pillnav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ if(v!=='overview')window.scrollTo({top:0,behavior:'instant'});
+}
+
+/* ============ overview ============ */
+function renderScenario(){
+ $('#inc').innerHTML=incidents.map((x,i)=>`<option value="${i}">${i===0?'All feeds healthy':E(x.t)}</option>`).join('');
+ $('#inc').value=INC;
+}
+function overview(){
+ const i=I();
+ $('#incWhy').innerHTML=i?E(i.why):'Everything is passing its contract. Pick an incident and watch it propagate through every module.';
+ $('#scenBtn').textContent='Scenario: '+(i?i.sev:'healthy');
+ $('#scenBtn').className='sm'+(i?' on':'');
+
+ const open=claims.filter(c=>c.st==='Queued');
+ const gated=open.filter(held);
+ const clear=open.filter(c=>!held(c));
+ const totOpen=open.reduce((a,c)=>a+c.amt,0);
+ const gatedUsd=gated.reduce((a,c)=>a+c.amt,0);
+ const expected=clear.reduce((a,c)=>a+c.amt*chby(c.ch).yield,0);
+ const passing=feeds.filter(f=>!feedState(f).bad).length;
+
+ $('#hcClients').textContent=live().length;
+ $('#hcFeeds').textContent=feeds.length;
+ $('#hcAgents').textContent=channels.length;
+ $('#hcGate').textContent=gated.length;
+
+ $('#kpis').innerHTML=[
+  ['Open recoverable',usdk(totOpen),`${open.length} claims in the queue`,''],
+  ['Cleared to act',usdk(clear.reduce((a,c)=>a+c.amt,0)),`${clear.length} claims pass every gate`,'up'],
+  ['Held by the gate',usdk(gatedUsd),gated.length?`${gated.length} claims on a breaching feed`:'nothing held','down'],
+  ['Expected recovery',usdk(expected),'channel yield applied',''],
+  ['Feeds passing',passing+' / '+feeds.length,i?'1 contract breaching':'all contracts green',i?'down':'up'],
+  ['Median trust',Math.round(live().reduce((a,c)=>a+trustOf(c),0)/live().length)+'',"blended across live clients",'']
+ ].map(([l,v,s,d])=>`<div class="card kpi"><b>${E(v)}</b><span>${E(l)}</span><span class="mut" style="font-size:12px;margin-top:3px">${E(s)}</span></div>`).join('');
+
+ const segs=[['Recovered this quarter',2840000,'var(--s1)'],['Cleared to act',clear.reduce((a,c)=>a+c.amt,0),'var(--s3)'],['Held by trust gate',gatedUsd,'var(--s4)'],['Unworkable (past deadline)',318000,'var(--n300)']];
+ const tot=segs.reduce((a,s)=>a+s[1],0);
+ $('#waterfall').innerHTML=segs.map(([l,v,c])=>`<div style="margin:12px 0"><div class="between" style="margin-bottom:5px"><span style="display:flex;align-items:center;gap:7px;font-size:14px"><i class="swatch" style="background:${c}"></i>${E(l)}</span><b style="font-variant-numeric:tabular-nums;font-size:14px">${usdk(v)}</b></div><div class="bar"><i style="width:${v/tot*100}%;background:${c}"></i></div></div>`).join('')
+  +`<p class="mut" style="margin-top:14px">Total in scope ${usdk(tot)}. The held band is the one that matters: those dollars are recoverable, but acting on them right now would use data we cannot stand behind.</p>`;
+
+ $('#gateList').innerHTML=gated.length?gated.slice(0,6).map(c=>`<div style="padding:11px 0;border-bottom:1px solid var(--line)"><div class="between"><b style="font-size:14px">${E(c.id)}</b><span style="font-variant-numeric:tabular-nums;font-size:14px">${usd(c.amt)}</span></div><div class="mut">${E(c.cn)} · ${E(c.p)} · ${E(c.code.c)} ${E(c.code.d)}</div><div style="margin-top:6px">${pill('Would have: '+chby(c.ch).n,'hold')} ${pill(fby(c.src).n+' breaching','bad')}</div></div>`).join('')
+  :'<p class="mut">Nothing is held. Every queued claim traces back to a feed that is passing its contract.</p>';
+
+ $('#ovT tbody').innerHTML=clients.map(c=>{
+  const cf=feeds.filter(f=>f.kind!=='Payer').length;
+  const bad=I()&&I().c===c.id?1:0;
+  const risk=claims.filter(x=>x.cl===c.id&&x.st==='Queued').reduce((a,x)=>a+x.amt,0);
+  const t=trustOf(c);
+  return `<tr><td><b>${E(c.n)}</b><div class="mut">${E(c.sp)} · ${usdk(c.npr*1e6/1e6*1000000)} net patient revenue</div></td><td>${E(c.ehr)}</td><td>${pill(STAGES[c.st],c.st===4?'ok':c.st>=2?'warn':'n')}</td><td class="num">${cf-bad} / ${cf}</td><td class="num">${c.st===4?usdk(risk):'—'}</td><td class="num">${c.st===4?t:'—'}</td><td>${c.st===4?(bad?pill('Degraded','bad'):pill('Healthy','ok')):pill('Onboarding','n')}</td></tr>`;
+ }).join('');
+}
+function trustOf(c){
+ let t=97;
+ if(I()&&I().c===c.id)t-=I().sev==='critical'?22:I().sev==='high'?14:8;
+ if(c.map<100)t-=(100-c.map)*0.18;
+ return Math.max(0,Math.round(t));
+}
+
+/* ============ onboarding ============ */
+function onboard(){
+ const lv=live().length,ob=clients.length-lv;
+ const avg=Math.round(clients.filter(c=>c.st<4).reduce((a,c)=>a+c.day,0)/Math.max(1,ob));
+ $('#obKpi').innerHTML=[
+  ['Live',lv,'health systems in production'],
+  ['Onboarding',ob,'in the pipeline'],
+  ['Median days to live','74','contract signature to first trusted insight'],
+  ['Epic clients','3','where the template pays back'],
+  ['Eng days this quarter',clients.reduce((a,c)=>a+c.eng,0),'spent on onboarding'],
+  ['Blocked',clients.filter(c=>c.bl).length,'waiting on something external']
+ ].map(([l,v,s])=>`<div class="card kpi"><b>${E(v)}</b><span>${E(l)}</span><span class="mut" style="font-size:12px;margin-top:3px">${E(s)}</span></div>`).join('');
+ $('#stageLegend').innerHTML=STAGES.map((s,i)=>`<span><i class="swatch" style="background:${['var(--n300)','var(--s3)','var(--s4)','var(--s2)','var(--s1)'][i]}"></i>${E(s)}</span>`).join('');
+ $('#obT tbody').innerHTML=clients.map(c=>`<tr><td><b>${E(c.n)}</b><div class="mut">${E(c.sp)}</div></td><td>${E(c.ehr)}<div class="mut">${E(c.ch)}</div></td><td>${pill(STAGES[c.st],c.st===4?'ok':c.st>=2?'warn':'n')}</td><td class="num">${c.st===4?'live':c.day}</td><td style="min-width:120px">${bar(c.map,['var(--n300)','var(--s3)','var(--s4)','var(--s2)','var(--s1)'][c.st])}<span class="mut">${c.map}% of fields</span></td><td class="num">${c.eng}</td><td>${c.bl?`<span class="mut">${E(c.bl)}</span>`:'<span class="mut">—</span>'}</td></tr>`).join('');
+
+ const n=+$('#tmplN').value;$('#tmplNv').textContent=n;
+ const noT=[],wiT=[];
+ for(let k=1;k<=n;k++){noT.push(Math.round(34-Math.min(10,(k-1)*1.1)));wiT.push(k===1?46:Math.round(14-Math.min(7,(k-2)*1.3)))}
+ const mx=Math.max(...noT,...wiT);
+ $('#tmplChart').innerHTML=`<div class="legend"><span><i class="swatch" style="background:var(--s2)"></i>No template</span><span><i class="swatch" style="background:var(--s1)"></i>Build template first</span></div>`+
+  noT.map((v,k)=>`<div style="margin:9px 0"><div class="mut" style="margin-bottom:4px">Client ${k+1}</div><div style="display:flex;gap:4px;align-items:center"><div class="bar" style="flex:1"><i style="width:${v/mx*100}%;background:var(--s2)"></i></div><b style="width:42px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums">${v}d</b></div><div style="display:flex;gap:4px;align-items:center;margin-top:3px"><div class="bar" style="flex:1"><i style="width:${wiT[k]/mx*100}%;background:var(--s1)"></i></div><b style="width:42px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums">${wiT[k]}d</b></div></div>`).join('');
+ const tn=noT.reduce((a,b)=>a+b,0),tw=wiT.reduce((a,b)=>a+b,0);
+ $('#tmplNote').innerHTML=tw<tn
+  ?`Across ${n} Epic clients the template costs 12 extra engineer-days once and saves <b>${tn-tw} days</b> in total. It turns positive at client ${wiT.findIndex((v,k)=>wiT.slice(0,k+1).reduce((a,b)=>a+b,0)<noT.slice(0,k+1).reduce((a,b)=>a+b,0))+1||3}. This is the argument I would take to engineering when sales wants client one shipped first.`
+  :`At ${n} client${n>1?'s':''} the template has not paid for itself yet — it costs ${tw-tn} days more. Hand-mapping is the right call until the third Epic client is in sight.`;
+
+ const stagesSplit=[['Security & contracting',12,'var(--n300)'],['Connection & credentials',16,'var(--s3)'],['Field mapping',31,'var(--s4)'],['Reconciliation & sign-off',15,'var(--s1)']];
+ const tt=stagesSplit.reduce((a,s)=>a+s[1],0);
+ $('#ttfi').innerHTML=`<div style="display:flex;height:34px;border-radius:var(--r);overflow:hidden;gap:2px">${stagesSplit.map(([l,v,c])=>`<div style="width:${v/tt*100}%;background:${c}" title="${E(l)}: ${v} days"></div>`).join('')}</div>`
+  +`<div class="legend">${stagesSplit.map(([l,v,c])=>`<span><i class="swatch" style="background:${c}"></i>${E(l)} — ${v}d</span>`).join('')}</div>`
+  +`<p class="mut">Median ${tt} days. Field mapping is 42% of it, and it is the only stage that a template can compress. Security review is slow but it is not ours to speed up — which is why I would not put it on the roadmap.</p>`;
+}
+
+/* ============ connectors ============ */
+function connect(){
+ const f=$('#cnFilter').value;
+ const list=connectors.filter(c=>f==='all'||c.kind===f);
+ $('#cnGrid').innerHTML=list.map(c=>`<div class="card"><div class="between"><h3 style="margin:0;font-size:17px">${E(c.n)}</h3>${pill(c.kind,'n',true)}</div>
+  <div class="sm mut" style="margin:10px 0 12px">${E(c.auth)}</div>
+  <div style="font-size:13.5px;line-height:1.9">
+   <div class="between"><span class="mut">Cadence</span><span>${E(c.cad)}</span></div>
+   <div class="between"><span class="mut">Backfill</span><span>${E(c.back)}</span></div>
+   <div class="between"><span class="mut">Clients</span><span>${c.clients}</span></div>
+   <div class="between"><span class="mut">Maintenance</span><span>${pill(c.eff,c.eff==='Low'?'ok':c.eff==='Medium'?'warn':'bad',true)}</span></div>
+  </div>
+  <div class="sec"><span class="mut sm">Field coverage</span>${bar(c.cov)}<span class="mut sm">${c.cov}%</span></div>
+  <p class="sm" style="margin-top:12px;color:var(--n600)">${E(c.quirk)}</p></div>`).join('');
+ $('#cnT thead').innerHTML='<tr><th>Source</th>'+CAPS.map(c=>`<th>${E(c)}</th>`).join('')+'</tr>';
+ const m={full:['Full','ok'],partial:['Partial','warn'],none:['None','bad']};
+ $('#cnT tbody').innerHTML=capMatrix.filter(r=>f==='all'||(connectors.find(c=>c.n===r[0])||{}).kind===f)
+  .map(r=>`<tr><td><b>${E(r[0])}</b></td>`+r.slice(1).map(v=>`<td>${pill(...m[v])}</td>`).join('')+'</tr>').join('');
+}
+</script>
+<script>
+"use strict";
+/* ============ data contracts ============ */
+let selFeed='835';
+const histSeed=[
+ ['Wk 41','835','Northbridge Health','Freshness 31h vs 24h SLA',31,412000,'Backfilled from portal; clearinghouse cycle fixed'],
+ ['Wk 40','portal','Crestview Orthopedics','Automation broke on payer UI change',52,86000,'Selectors updated; moved to 276/277 where available'],
+ ['Wk 39','clarity','Harbor Grace Health','Schema drift: 3 columns renamed',18,0,'Quarantined; mapping updated before go-live'],
+ ['Wk 38','auth','Crestview Orthopedics','Completeness 62% vs 95% floor',38,204000,'Still open — portal login flow changed at two payers'],
+ ['Wk 37','837','St. Vale Medical Group','Duplicate batch, 4,100 claims',6,0,'Deduplicated on claim control number'],
+ ['Wk 35','271','Bayview Cardiology','AAA rejections on 26% of requests',9,31000,'Gateway retry logic added'],
+ ['Wk 33','ecw','Crestview Orthopedics','Unannounced column type change',22,47000,'information_schema hashing added to detect earlier'],
+ ['Wk 31','835','Summit Anesthesia','Missing remit cycle, silent',44,189000,'Absence detection added — the fix that mattered most']
+];
+function contracts(){
+ $('#fdGrid').innerHTML=feeds.map(f=>{
+  const s=feedState(f);
+  const frOk=s.fr<=f.sla, coOk=s.co>=95;
+  return `<div class="card" data-feed="${f.id}" tabindex="0" role="button" style="cursor:pointer${selFeed===f.id?';border-color:var(--accent);box-shadow:0 0 0 2px #dff1f1':''}${s.bad?';border-color:#eab3b0':''}">
+   <div class="between"><h3 style="margin:0;font-size:16px">${E(f.n)}</h3>${pill(s.bad?'Breaching':'Passing',s.bad?'bad':'ok')}</div>
+   <div class="mut sm" style="margin:8px 0 10px">${E(f.sys)} · owner: ${E(f.owner)}</div>
+   <div class="sm">Freshness <b>${s.fr}h</b> of ${f.sla}h</div>${bar(Math.min(100,s.fr/f.sla*100),frOk?'var(--s1)':'var(--fail)')}
+   <div class="sm" style="margin-top:8px">Completeness <b>${s.co}%</b> floor 95%</div>${bar(s.co,coOk?'var(--s1)':'var(--fail)')}
+   <div class="mut sm" style="margin-top:9px">Schema ${E(f.sv)} · PHI ${E(f.phi)}</div></div>`;
+ }).join('');
+ const f=fby(selFeed),s=feedState(f);
+ $('#fdSpec').textContent=
+`feed: ${f.id}
+name: ${f.n}
+source_system: ${f.sys}
+owner_team: ${f.owner}
+
+contract:
+  freshness_sla_hours: ${f.sla}
+  completeness_floor_pct: 95
+  schema_version: "${f.sv}"
+  expected_volume: "${f.rows}"
+  phi_classification: ${f.phi}
+
+on_breach:
+  hold_signals: true
+  hold_agent_actions: true
+  notify: [${f.owner.toLowerCase()}, client_success]
+  surface_to_client: freshness_banner
+
+observed:
+  freshness_hours: ${s.fr}
+  completeness_pct: ${s.co}
+  status: ${s.bad?'BREACHING':'PASSING'}`;
+
+ const i=I();
+ if(i&&i.f===selFeed){
+  const hc=claims.filter(c=>held(c));
+  $('#blast').innerHTML=`<h3>Blast radius</h3><p class="sm">${E(i.risk)}</p>
+   <div class="g3 sec">
+    <div><b style="font-size:22px;color:var(--fail)">${hc.length}</b><div class="mut sm">claims held</div></div>
+    <div><b style="font-size:22px;color:var(--fail)">${usdk(hc.reduce((a,c)=>a+c.amt,0))}</b><div class="mut sm">dollars held</div></div>
+    <div><b style="font-size:22px;color:var(--fail)">${signals.filter(x=>x.cl===i.c&&(x.deps||[x.src]).includes(i.f)).length}</b><div class="mut sm">signals suppressed</div></div>
+   </div>
+   <div class="sec"><h4>Options</h4>${i.opts.map((o,k)=>`<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px">${k+1}. ${E(o)}</div>`).join('')}</div>`;
+ } else {
+  $('#blast').innerHTML=`<h3>Blast radius</h3><p class="sm mut">${E(f.desc)}</p><p class="sm">This feed is passing its contract, so nothing downstream is held. Switch the scenario on the control tower to see a breach propagate.</p>`;
+ }
+ $('#fdHist tbody').innerHTML=histSeed.map(r=>`<tr><td>${E(r[0])}</td><td>${E(fby(r[1])?fby(r[1]).n:r[1])}</td><td>${E(r[2])}</td><td>${E(r[3])}</td><td class="num">${r[4]}</td><td class="num">${r[5]?usdk(r[5]):'—'}</td><td class="sm">${E(r[6])}</td></tr>`).join('');
+}
+
+/* ============ claim model ============ */
+function model(){
+ const src=$('#mapSrc').value,m=maps[src]||[];
+ const only=$('#phiOnly').checked;
+ const rows=only?m.filter(r=>r[3]==='Yes'):m;
+ const ok=m.filter(r=>r[4]==='Mapped').length;
+ $('#mapCov').textContent=Math.round(ok/m.length*100)+'% auto-mapped';
+ $('#mapT tbody').innerHTML=rows.map(r=>`<tr><td><code>${E(r[0])}</code></td><td><code>${E(r[1])}</code></td><td class="sm">${E(r[2])}</td><td>${r[3]==='Yes'?pill('PHI','warn',true):'<span class="mut">—</span>'}</td><td>${pill(r[4],r[4]==='Mapped'?'ok':r[4]==='Unmapped'?'bad':'warn')}</td></tr>`).join('');
+ $('#entities').innerHTML=entities.map(e=>{
+  const mapped=m.some(r=>r[1].startsWith(e+'.'))||['claim','claim_line','acknowledgement','remittance','remit_line','denial','recovery_action'].includes(e);
+  return `<div class="lnode ${mapped?'okn':'badn'}"><b>${E(e)}</b>${mapped?'reconciles':'not yet'}</div>`;
+ }).join('');
+ const un=m.filter(r=>r[4]!=='Mapped');
+ $('#unmapped').innerHTML=un.length?un.map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="between"><code>${E(r[1])}</code>${pill(r[4],r[4]==='Unmapped'?'bad':'warn')}</div><p class="sm" style="margin:6px 0 0;color:var(--n600)">${E(unmappedCost[r[1]]||'Degrades coverage for downstream analytics.')}</p></div>`).join('')
+  :'<p class="mut">Every field maps cleanly. This is what a mature connector looks like.</p>';
+}
+
+/* ============ lineage ============ */
+const LN_STAGES=['Source system','Landing zone','Contract check','Canonical model','Signal','Agent decision','Payer action','Outcome write-back'];
+function lineage(){
+ const opts=signals.slice(0,12);
+ if(!$('#lnPick').options.length){
+  $('#lnPick').innerHTML=opts.map((o,k)=>`<option value="${k}">${E(o.p)} · ${E(o.c.c)} · ${E(o.cn)}</option>`).join('');
+ }
+ const o=opts[+$('#lnPick').value||0];
+ const bd=sigBad(o);
+ const f=fby(bd||o.src);
+ const isBad=!!bd;
+ const states=LN_STAGES.map((s,k)=>{
+  if(k<=1)return isBad?'badn':'okn';
+  if(k===2)return isBad?'badn':'okn';
+  return isBad?'holdn':'okn';
+ });
+ $('#lnStage').innerHTML=`<div class="between"><h3 style="margin:0">${E(o.p)} · ${E(o.c.c)} ${E(o.c.d)}</h3>${isBad?pill('Held at the contract check','bad'):pill('Clear end to end','ok')}</div>
+  <p class="sm mut">Trace for ${E(o.cn)}. Each node names what it does and what it would pass downstream.</p>
+  <div class="lgrid sec" id="lnNodes">${LN_STAGES.map((s,k)=>`<div class="lnode ${states[k]}" data-k="${k}"><b>${E(s)}</b>${E([f.sys,f.n,isBad?'FAILS contract':'passes contract',isBad?'rows quarantined':'11 entities reconciled',isBad?'suppressed':'z='+o.z.toFixed(1),isBad?'no action':chby(o.c.chan).n,isBad?'not dialled':'executed',isBad?'—':'written back'][k])}</div>`).join('')}</div>
+  ${isBad?`<div class="note" style="border-color:var(--fail)">The signal is real — ${usd(o.usd)} is genuinely at risk. It is suppressed anyway, because the feed it depends on (${E(f.n)}) is breaching its contract. Showing it would be a guess dressed as a recommendation.</div>`:`<div class="note">Every upstream dependency passes, so this recommendation is safe to show and the agent is cleared to act on it.</div>`}`;
+ $('#lnUp').innerHTML=[['Source',f.sys],['Feed',f.n],['Contract',`${f.sla}h freshness / 95% completeness`],['Entities',`charge → claim → remittance → denial`],['Transform','crosswalk + currency normalisation'],['Version',`${f.sv} · last validated ${isBad?'FAILED':'4 min ago'}`]]
+  .map(([k,v])=>`<div class="between" style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px"><span class="mut">${E(k)}</span><span style="text-align:right">${E(v)}</span></div>`).join('');
+ const down=claims.filter(c=>c.cl===o.cl&&(c.deps||[c.src]).includes(bd||o.src)).slice(0,8);
+ $('#lnDown').innerHTML=(down.length?down.map(c=>`<div class="between" style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px"><span>${E(c.id)} <span class="mut">${E(c.code.c)}</span></span><span>${usd(c.amt)} ${isBad?pill('held','hold',true):pill('clear','ok',true)}</span></div>`).join('')
+  :'<p class="mut">No queued claims depend on this feed right now.</p>')
+  +`<p class="mut" style="margin-top:12px">${down.length} claims and ${signals.filter(x=>x.cl===o.cl&&(x.deps||[x.src]).includes(bd||o.src)).length} signals trace back to this one feed. That count is the honest measure of how much a single contract breach costs.</p>`;
+}
+function replay(){
+ const nodes=$$('#lnNodes .lnode');
+ nodes.forEach(n=>n.style.opacity='.25');
+ nodes.forEach((n,k)=>setTimeout(()=>{n.style.opacity='1'},k*170));
+}
+</script>
+<script>
+"use strict";
+let selSig=0;
+/* ============ intelligence ============ */
+function intel(){
+ const z=+$('#z').value;$('#zv').textContent=z.toFixed(1);
+ const g=$('#gate').checked,mu=$('#minUsd').checked;
+ const list=signals.slice(0,16);
+ $('#sgT tbody').innerHTML=list.map((o,k)=>{
+  const h=g&&sigHeld(o), hit=o.z>=z, small=mu&&o.usd<5000;
+  const mx=Math.max(...o.w);
+  const verdict=!hit?['Normal','n']:small?['Below threshold','n']:h?['Held: feed breaching','bad']:['Recommend','ok'];
+  return `<tr data-sig="${signals.indexOf(o)}" tabindex="0" style="cursor:pointer" class="${selSig===signals.indexOf(o)?'sel':''}">
+   <td>${E(o.p)}</td><td><b>${E(o.c.c)}</b><div class="mut">${E(o.c.d)}</div></td>
+   <td><span class="spark">${o.w.map((x,i)=>`<i class="${i===11?'hi':'base'}" style="height:${Math.max(6,x/mx*100)}%"></i>`).join('')}</span></td>
+   <td class="num">${o.w[11]} / ${o.m.toFixed(0)}</td><td class="num">${o.z.toFixed(1)}</td><td class="num">${usdk(o.usd)}</td>
+   <td>${pill(...verdict)}</td></tr>`;
+ }).join('');
+ sigDetail();
+ const shown=list.filter(o=>o.z>=z&&!(mu&&o.usd<5000)&&!(g&&sigHeld(o)));
+ const fp=Math.max(0,Math.round((4-z)*9+ (g?0:6)));
+ const caught=shown.reduce((a,o)=>a+o.usd,0);
+ $('#precision').innerHTML=`<div class="g3">
+  <div class="card soft kpi"><b>${shown.length}</b><span>recommendations surfaced</span></div>
+  <div class="card soft kpi"><b>${usdk(caught)}</b><span>dollars flagged</span></div>
+  <div class="card soft kpi"><b>~${fp}%</b><span>estimated false positive rate</span></div>
+  <div class="card soft kpi"><b>${g?'on':'off'}</b><span>trust gate</span></div></div>
+  <p class="mut" style="margin-top:14px">${z<2.2?'At this sensitivity the platform surfaces almost every wobble. An RCM director who gets three bad alerts stops reading the fourth, and the product has then lost the thing it was selling.':z>3.2?'Conservative. Few false alarms, but real money goes unflagged — roughly '+usdk(signals.filter(o=>o.z>=2.5&&o.z<z).reduce((a,o)=>a+o.usd,0))+' sits between 2.5 and this threshold.':'A reasonable operating point. The gate matters more than the threshold: '+(g?'suppressing signals from breaching feeds removes the failure mode where the product is confidently wrong.':'with the gate off, any signal downstream of a breaching feed is a coin flip presented as a recommendation.')}</p>`;
+}
+function sigDetail(){
+ const o=signals[selSig]||signals[0];
+ const h=sigHeld(o),f=fby(sigBad(o)||o.src);
+ $('#sgD').innerHTML=`<div class="eyebrow" style="margin-bottom:8px">Recommendation</div>
+  <h3>${E(o.p)} · ${E(o.c.c)} at ${E(o.cn)}</h3>
+  <p>${o.w[11]} denials this week against a ${o.m.toFixed(0)} baseline — about <b>${usd(o.usd)}</b> of billed charges at risk.</p>
+  <div style="margin:16px 0"><h4>Likely cause</h4><p class="sm">${E(o.c.cause)}</p>
+  <h4>Recommended action</h4><p class="sm">${E(o.c.fix)}, then route the backlog to ${E(chby(o.c.chan).n.toLowerCase())}. Historical win rate on this code is ${Math.round(o.c.win*100)}%.</p>
+  <h4>Prevent recurrence</h4><p class="sm">${o.c.prev?'This denial class is preventable at the source. The durable fix is upstream, in charge capture or registration — working the backlog alone guarantees it returns next month.':'Not preventable at our end; this is a payer contract question rather than a data quality one.'}</p></div>
+  <div style="border-top:1px solid var(--line);padding-top:12px">
+   <h4>Evidence</h4>
+   <p class="sm" style="margin:0"><code>${E(f.n)}</code> → <code>canonical.denial</code> → <code>signal.${E(o.c.c.toLowerCase().replace('-','_'))}</code></p>
+   <p class="sm" style="margin-top:9px">${h?pill('Held — source feed breaching its contract','bad'):pill('Source feed passing its contract','ok')}</p>
+   ${h?`<p class="sm" style="margin-top:9px;color:var(--n600)">The platform believes this signal. It will not show it until ${E(f.n)} is back inside its contract, because a recommendation that turns out to be an artefact of stale data costs more credibility than a missed week costs dollars.</p>`:''}
+  </div>`;
+}
+
+/* ============ denial clusters ============ */
+let dnSel=null;
+function denials(){
+ const by=$('#dnBy').value, prevOnly=$('#dnPrev').checked;
+ let pool=claims.filter(c=>c.st==='Queued');
+ if(prevOnly)pool=pool.filter(c=>c.code.prev);
+ const keyf=c=>by==='cause'?c.code.cause:by==='payer'?c.p:by==='client'?c.cn:fby(c.src).n;
+ const map={};
+ pool.forEach(c=>{const k=keyf(c);(map[k]=map[k]||{k,n:0,usd:0,cl:new Set(),prev:c.code.prev,items:[]});map[k].n++;map[k].usd+=c.amt;map[k].cl.add(c.cn);map[k].items.push(c)});
+ const cl=Object.values(map).sort((a,b)=>b.usd-a.usd);
+ if(dnSel===null||!map[dnSel])dnSel=cl[0]&&cl[0].k;
+ const mx=Math.max(...cl.map(c=>c.usd));
+ $('#dnClusters').innerHTML=cl.slice(0,8).map(c=>`<div class="card" data-cl="${E(c.k)}" tabindex="0" role="button" style="cursor:pointer${dnSel===c.k?';border-color:var(--accent);box-shadow:0 0 0 2px #dff1f1':''}">
+  <div class="between"><b style="font-size:15px;color:var(--head)">${E(c.k)}</b>${c.prev&&by==='cause'?pill('Preventable','warn',true):''}</div>
+  <div style="margin:11px 0 6px"><b style="font-size:24px;color:var(--head);letter-spacing:-.02em">${usdk(c.usd)}</b></div>
+  ${bar(c.usd/mx*100,'var(--s1)')}
+  <div class="mut sm" style="margin-top:8px">${c.n} claims · ${c.cl.size} health system${c.cl.size>1?'s':''}</div></div>`).join('');
+ const sel=map[dnSel];
+ $('#dnTitle').textContent=sel?`Worklist — ${sel.k} (${sel.n} claims, ${usdk(sel.usd)})`:'Worklist';
+ $('#dnT tbody').innerHTML=(sel?sel.items.sort((a,b)=>a.dl-b.dl).slice(0,20):[]).map(c=>`<tr><td><code>${E(c.id)}</code></td><td>${E(c.cn)}</td><td>${E(c.p)}</td><td><b>${E(c.code.c)}</b><div class="mut">${E(c.code.d)}</div></td><td class="num">${usd(c.amt)}</td><td class="num">${c.dl<21?`<b style="color:var(--fail)">${c.dl}</b>`:c.dl}</td><td>${held(c)?pill('Held','hold'):pill(chby(c.ch).n,'n',true)}</td></tr>`).join('');
+}
+
+/* ============ payer drift ============ */
+function payerV(){
+ $('#pyT tbody').innerHTML=pdrift.map(d=>`<tr><td><b>${E(d.p)}</b></td><td>${E(d.s)}<div class="mut sm" style="margin-top:4px">${E(d.why)}</div></td><td>${E(d.seen)}</td><td class="num">${d.n.toLocaleString()}</td><td class="num">${d.usd?usdk(d.usd):'—'}</td><td>${pill(d.conf,d.conf==='High'?'ok':d.conf==='Medium'?'warn':'bad')}</td><td class="sm">${E(d.act)}</td></tr>`).join('');
+ const mxd=Math.max(...payers.flatMap(p=>p.days));
+ $('#pyDays').innerHTML=payers.map((p,i)=>{
+  const d=p.days,delta=d[11]-d[0];
+  return `<div style="margin:12px 0"><div class="between" style="margin-bottom:4px"><span style="font-size:14px">${E(p.n)}</span><span style="font-size:13px;font-variant-numeric:tabular-nums">${d[11]}d <b class="${delta>2?'down':delta<-2?'up':''}">${delta>0?'+':''}${delta}</b></span></div>
+   <span class="spark" style="width:100%;height:26px">${d.map((v,k)=>`<i style="height:${v/mxd*100}%;background:${k===11?(delta>2?'var(--s2)':'var(--s1)'):'var(--n200)'}"></i>`).join('')}</span></div>`;
+ }).join('')+'<p class="mut" style="margin-top:10px">Twelve weeks. UnitedHealthcare is the outlier: +19 days is a policy change, not noise.</p>';
+ const mxr=Math.max(...payers.flatMap(p=>p.rate));
+ $('#pyRate').innerHTML=payers.map(p=>{
+  const r=p.rate,delta=(r[11]-r[0]).toFixed(1);
+  return `<div style="margin:12px 0"><div class="between" style="margin-bottom:4px"><span style="font-size:14px">${E(p.n)}</span><span style="font-size:13px;font-variant-numeric:tabular-nums">${r[11].toFixed(1)}% <b class="${+delta>1?'down':'up'}">${+delta>0?'+':''}${delta}</b></span></div>
+   <span class="spark" style="width:100%;height:26px">${r.map((v,k)=>`<i style="height:${v/mxr*100}%;background:${k===11?(+delta>1?'var(--s2)':'var(--s1)'):'var(--n200)'}"></i>`).join('')}</span></div>`;
+ }).join('')+'<p class="mut" style="margin-top:10px">Denial rate and days-to-pay moving together at one payer is the signature of a policy shift. Either one alone is usually us.</p>';
+}
+
+/* ============ recovery ============ */
+function recover(){
+ if($('#rcF').options.length<2)$('#rcF').innerHTML='<option value="all">All channels</option>'+channels.map(c=>`<option value="${c.id}">${E(c.n)}</option>`).join('');
+ const g=$('#rcGate').checked,f=$('#rcF').value;
+ let pool=claims.filter(c=>c.st==='Queued'||c.st==='Recovered'||c.st==='Pending payer');
+ if(f!=='all')pool=pool.filter(c=>c.ch===f);
+ const q=pool.filter(c=>c.st==='Queued');
+ const hc=g?q.filter(held):[];
+ const actionable=q.filter(c=>!g||!held(c));
+ const exp=actionable.reduce((a,c)=>a+c.amt*chby(c.ch).yield,0);
+ const cost=actionable.reduce((a,c)=>a+chby(c.ch).cost+chby(c.ch).min*0.63,0);
+ $('#rcKpi').innerHTML=[
+  ['In queue',q.length,'claims awaiting a channel'],
+  ['Actionable',actionable.length,g?'cleared by the trust gate':'gate is off'],
+  ['Held',hc.length,hc.length?usdk(hc.reduce((a,c)=>a+c.amt,0))+' on breaching feeds':'nothing on a bad feed'],
+  ['Expected recovery',usdk(exp),'yield-weighted'],
+  ['Cost to work',usdk(cost),'fully loaded'],
+  ['Return',(exp/Math.max(1,cost)).toFixed(0)+'x','on cost to collect']
+ ].map(([l,v,s])=>`<div class="card kpi"><b>${E(v)}</b><span>${E(l)}</span><span class="mut" style="font-size:12px;margin-top:3px">${E(s)}</span></div>`).join('');
+ $('#rcT tbody').innerHTML=pool.slice(0,24).map(c=>{
+  const h=g&&held(c);
+  return `<tr><td><code>${E(c.id)}</code></td><td>${E(c.cn)}</td><td>${E(c.p)}</td><td><b>${E(c.code.c)}</b></td><td class="num">${usd(c.amt)}</td><td class="sm">${E(chby(c.ch).n)}</td>
+  <td>${c.st==='Recovered'?pill('Recovered','ok'):c.st==='Pending payer'?pill('Pending payer','warn'):h?pill('Held','hold'):pill('Ready','n')}</td>
+  <td>${c.st==='Queued'&&!h?`<button class="sm" data-work="${c.id}">Work</button>`:''}</td></tr>`;
+ }).join('');
+ const mx=Math.max(...channels.map(c=>c.yield));
+ $('#rcEcon').innerHTML=channels.map(c=>{
+  const n=q.filter(x=>x.ch===c.id).length;
+  const full=c.cost+c.min*0.63;
+  return `<div style="padding:11px 0;border-bottom:1px solid var(--line)"><div class="between"><b style="font-size:14px">${E(c.n)}</b><span class="mut sm">${n} queued</span></div>
+   <div class="sm mut" style="margin:5px 0 7px">${E(c.desc)}</div>
+   <div style="display:flex;gap:10px;align-items:center"><div class="bar" style="flex:1"><i style="width:${c.yield/mx*100}%;background:var(--s1)"></i></div><span class="sm" style="width:88px;text-align:right;font-variant-numeric:tabular-nums">${Math.round(c.yield*100)}% · $${full.toFixed(2)}</span></div></div>`;
+ }).join('')+'<p class="mut" style="margin-top:12px">Yield and fully-loaded cost per claim. The human specialist wins on yield and loses on cost by 35x — the product question is which claims genuinely need one.</p>';
+}
+</script>
+<script>
+"use strict";
+/* ============ voice AI ============ */
+let vcT=null;
+function voiceInit(){
+ const pool=claims.filter(c=>c.st==='Queued'&&(c.ch==='voice'||c.code.c==='CO-197')).slice(0,10);
+ $('#vcPick').innerHTML=pool.map(c=>`<option value="${c.id}">${c.id} · ${E(c.p)} · ${E(c.code.c)} · ${usd(c.amt)}</option>`).join('');
+ voicePre();
+}
+function curClaim(){return claims.find(c=>c.id===$('#vcPick').value)||claims[0]}
+function voicePre(){
+ const c=curClaim(),h=held(c);
+ const checks=[
+  ['Canonical claim record complete','ok','All 11 entities reconcile for this claim.'],
+  ['Payer identity verified','ok',`${c.p} · payer master crosswalk current.`],
+  [`${fby(badDep(c)||c.src).n} inside contract`,h?'bad':'ok',h?`Breaching: freshness ${I().fr}h. The agent will not quote figures it cannot stand behind.`:'Freshness and completeness both inside the contract.'],
+  ['Eligibility checked within 30 days',feedState(fby('271')).bad?'warn':'ok',feedState(fby('271')).bad?'271 feed degraded — coverage treated as unknown, not absent.':'Coverage confirmed active on the service date.'],
+  ['Prior auth status known',feedState(fby('auth')).bad?'bad':'ok',feedState(fby('auth')).bad?'Auth feed 38h stale. Cannot assert an auth exists.':'Auth reference present on the encounter.'],
+  ['PHI scope token issued','ok','Minimum-necessary scope for one call, expires in 20 minutes.']
+ ];
+ const blocked=checks.some(x=>x[1]==='bad');
+ $('#vcPre').innerHTML=`<div class="between"><h3 style="margin:0">Pre-call data check</h3>${blocked?pill('Call blocked','bad'):pill('Cleared to dial','ok')}</div>
+  <p class="sm mut">The agent runs this before dialling. A failed check stops the call rather than degrading it.</p>
+  <div class="sec">${checks.map(([t,s,d])=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div class="between"><span style="font-size:14px">${E(t)}</span>${pill(s==='ok'?'Pass':s==='warn'?'Degraded':'Fail',s==='ok'?'ok':s==='warn'?'warn':'bad')}</div><div class="mut sm" style="margin-top:3px">${E(d)}</div></div>`).join('')}</div>
+  ${blocked?`<div class="note" style="border-color:var(--fail)">This is the failure mode worth designing against: without the check, the agent dials and tells a payer representative something that is not true. One of those calls costs more goodwill than a week of missed recoveries.</div>`:''}`;
+ $('#vcWrite').innerHTML=`<h3>Structured write-back</h3><p class="sm mut">What the call produces. A transcript nobody reads is not an outcome — these fields are.</p><p class="mut">Place the call to populate.</p>`;
+ $('#vcTx').innerHTML='<p class="mut">Place the call to see how the agent uses platform data in conversation.</p>';
+}
+function voiceRun(){
+ const c=curClaim(),h=held(c);
+ clearInterval(vcT);
+ if(h||feedState(fby('auth')).bad&&c.code.c==='CO-197'){
+  $('#vcTx').innerHTML=`<div class="note" style="border-color:var(--fail)"><b>Call not placed.</b> The pre-call check failed. The agent logged the reason, left the claim in the queue, and raised the feed incident to the owning team. No payer was contacted.</div>`;
+  toast('Call blocked by the pre-call data check');
+  return;
+ }
+ const L=[
+  ['Agent',`Calling ${c.p} provider services about claim ${c.id}, billed ${usd(c.amt)}, denial ${c.code.c}.`],
+  ['IVR','Please say or enter the provider NPI followed by the claim number.'],
+  ['Agent','Supplying NPI and payer claim identifier from the canonical claim record.'],
+  ['Rep',`I have that claim. It denied ${c.code.c} — ${c.code.d.toLowerCase()}.`],
+  ['Agent','Our records show an authorisation issued two days before the date of service, reference on the encounter. Could it be filed against the facility rather than the professional claim?'],
+  ['Rep','Let me look. Yes — it is on the facility side. I can send this back for reprocessing.'],
+  ['Agent','Please confirm the reprocessing reference and the expected turnaround.'],
+  ['Rep','Reference RP-7731. Fourteen to twenty-one days.'],
+  ['Agent','Noted. Confirming no further documentation is required from our side.'],
+  ['Rep','Correct, nothing further.'],
+  ['System','Call ended · 4m 12s · outcome written back · transcript stored with PHI redacted.']
+ ];
+ let i=0;$('#vcTx').innerHTML='';
+ const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const step=()=>{
+  if(i>=L.length){clearInterval(vcT);voiceDone(c);return}
+  const[w,t]=L[i++];
+  $('#vcTx').insertAdjacentHTML('beforeend',`<p style="margin:9px 0;font-size:14.5px"><b style="color:${w==='Agent'?'var(--accent)':w==='System'?'var(--n500)':'var(--head)'}">${E(w)}:</b> ${E(t)}</p>`);
+ };
+ if(red){while(i<L.length)step();voiceDone(c)}else vcT=setInterval(step,780);
+}
+function voiceDone(c){
+ c.st='Pending payer';
+ $('#vcWrite').innerHTML=`<h3>Structured write-back</h3><p class="sm mut">Fields the platform now holds. No human re-keying, and the next agent that touches this claim inherits all of it.</p>
+  <div class="sec">${[
+   ['claim.status','reprocessing_requested'],['claim.payer_reference','RP-7731'],
+   ['claim.expected_resolution','+21 days'],['denial.disposition','auth_on_facility_claim'],
+   ['denial.root_cause','auth filed against wrong claim type'],['action.channel','voice_ai'],
+   ['action.duration_sec','252'],['action.cost_usd','6.90'],
+   ['followup.scheduled','day 21'],['transcript.phi_redacted','true']
+  ].map(([k,v])=>`<div class="between" style="padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px"><code>${E(k)}</code><b>${E(v)}</b></div>`).join('')}</div>
+  <div class="note">The root cause field is the valuable one. Enough of them and the platform can tell this client that their auth team files against the facility claim — which prevents the denial instead of recovering it.</div>`;
+ toast('Call complete · outcome written back');
+ recover();ledger();
+}
+
+/* ============ agent ledger ============ */
+rseed(7711);
+const AGENTS=['rebill-agent-03','voice-agent-07','portal-agent-02','appeal-agent-01','eligibility-agent-04'];
+const ledgerRows=[];
+for(let i=0;i<26;i++){
+ const c=claims[Math.floor(rnd()*claims.length)];
+ const ch=channels[Math.floor(rnd()*channels.length)];
+ const r=rnd();
+ const mode=r<0.52?'auto':r<0.82?'hitl':r<0.93?'held':'rev';
+ ledgerRows.push({
+  t:`W41 ${String(8+Math.floor(rnd()*9)).padStart(2,'0')}:${String(Math.floor(rnd()*60)).padStart(2,'0')}`,
+  ag:AGENTS[Math.floor(rnd()*AGENTS.length)],act:ch.n,cl:c.id,
+  dv:`${fby(c.src).id}@${fby(c.src).sv} · ${Math.floor(rnd()*300)}min old`,
+  conf:(0.62+rnd()*0.37),mode,
+  rev:mode==='rev'?'Reversed — payer record showed prior payment':mode==='held'?'Not executed':ch.id==='voice'?'Call cannot be unmade; correction letter available':'Rebill can be voided within 24h'
+ });
+}
+function ledger(){
+ const f=$('#lgF').value;
+ const rows=f==='all'?ledgerRows:ledgerRows.filter(r=>r.mode===f);
+ const m={auto:['Autonomous','ok'],hitl:['Human approved','n'],held:['Held by gate','hold'],rev:['Reversed','bad']};
+ $('#lgKpi').innerHTML=[
+  ['Actions this week',ledgerRows.length,'across five agents'],
+  ['Fully autonomous',ledgerRows.filter(r=>r.mode==='auto').length,'no human in the loop'],
+  ['Held by the gate',ledgerRows.filter(r=>r.mode==='held').length,'stopped before execution'],
+  ['Reversed',ledgerRows.filter(r=>r.mode==='rev').length,'caught after the fact'],
+  ['Mean confidence',Math.round(ledgerRows.reduce((a,r)=>a+r.conf,0)/ledgerRows.length*100)+'%','at time of action'],
+  ['Reversal rate',(ledgerRows.filter(r=>r.mode==='rev').length/ledgerRows.length*100).toFixed(1)+'%','the number I would hold the team to']
+ ].map(([l,v,s])=>`<div class="card kpi"><b>${E(v)}</b><span>${E(l)}</span><span class="mut" style="font-size:12px;margin-top:3px">${E(s)}</span></div>`).join('');
+ $('#lgT tbody').innerHTML=rows.map(r=>`<tr><td class="sm">${E(r.t)}</td><td><code>${E(r.ag)}</code></td><td class="sm">${E(r.act)}</td><td><code>${E(r.cl)}</code></td><td class="sm mut">${E(r.dv)}</td><td class="num">${Math.round(r.conf*100)}%</td><td>${pill(...m[r.mode])}</td><td class="sm">${E(r.rev)}</td></tr>`).join('');
+ $('#lgLadder').innerHTML=[
+  ['Level 0 — suggest only','Agent proposes, human executes everything.','Where every new action type starts.'],
+  ['Level 1 — execute reversible','Agent acts without approval where the action can be undone inside 24h.','Rebills, corrections, status checks.'],
+  ['Level 2 — execute with notice','Agent acts and notifies; human can intervene before the payer responds.','Appeal packets, portal submissions.'],
+  ['Level 3 — execute irreversible','Agent takes actions that cannot be withdrawn.','Voice calls. Requires the pre-call gate, and I would not move anything here on fewer than 2,000 observed actions at under 1% reversal.']
+ ].map(([t,d,e],i)=>`<div style="padding:11px 0;border-bottom:1px solid #e8e2a4"><div class="between"><b style="font-size:14.5px;color:var(--dark)">${E(t)}</b>${pill(i<3?'in use':'voice only','n',true)}</div><div class="sm" style="margin-top:4px;color:var(--n600)">${E(d)}</div><div class="sm mut" style="margin-top:3px">${E(e)}</div></div>`).join('');
+}
+</script>
+<script>
+"use strict";
+/* ============ client adoption ============ */
+function usageV(){
+ const i=I();
+ const rows=usage.map(u=>{
+  const tk=u.tk+(i&&i.c===u.c.id?5:0);
+  const h=u.ack>70&&tk<4?['Healthy','ok']:u.ack<48||tk>=6?['At risk','bad']:['Watch','warn'];
+  return{...u,tk,h};
+ });
+ $('#usKpi').innerHTML=[
+  ['Live integrations',usage.length,'consuming the layer'],
+  ['Median ack rate',Math.round(rows.reduce((a,u)=>a+u.ack,0)/rows.length)+'%','alerts acknowledged'],
+  ['Median uptake',Math.round(rows.reduce((a,u)=>a+u.upt,0)/rows.length)+'%','recommendations acted on'],
+  ['Stale-data tickets',rows.reduce((a,u)=>a+u.tk,0),'this quarter'],
+  ['At risk',rows.filter(u=>u.h[0]==='At risk').length,'clients'],
+  ['Endpoints in use',endpoints.length,'two are deprecation candidates']
+ ].map(([l,v,s])=>`<div class="card kpi"><b>${E(v)}</b><span>${E(l)}</span><span class="mut" style="font-size:12px;margin-top:3px">${E(s)}</span></div>`).join('');
+ $('#usT tbody').innerHTML=rows.map(u=>`<tr><td><b>${E(u.c.n)}</b></td><td class="num">${u.api.toLocaleString()}</td>
+  <td style="min-width:120px">${bar(u.ack,u.ack>70?'var(--s1)':u.ack>48?'var(--s4)':'var(--s2)')}<span class="mut sm">${u.ack}%</span></td>
+  <td style="min-width:120px">${bar(u.upt,u.upt>55?'var(--s1)':'var(--s4)')}<span class="mut sm">${u.upt}%</span></td>
+  <td class="num">${u.ep}</td><td class="num">${u.tk}</td><td>${pill(...u.h)}</td></tr>`).join('');
+ $('#usEnd').innerHTML=endpoints.map(e=>`<div style="margin:10px 0"><div class="between" style="margin-bottom:4px"><code>${E(e.n)}</code><span class="sm mut">${e.use}% of clients${e.cost==='high'?' · high upkeep':''}</span></div>${bar(e.use,e.use<25&&e.cost==='high'?'var(--s2)':'var(--s1)')}</div>`).join('')
+  +'<p class="mut" style="margin-top:12px">Two endpoints are used by under a fifth of clients and cost the most to maintain. Deprecating them is a roadmap decision with a migration cost, not a cleanup task — but leaving them is a tax on every release.</p>';
+ $('#usChurn').innerHTML=`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0">
+  ${[82,76,71,64,58].map((v,k)=>`<div style="text-align:center"><div style="height:${v}px;background:${k>2?'var(--s2)':'var(--s1)'};border-radius:4px 4px 0 0;margin-bottom:6px"></div><span class="mut sm">Q${k+1}</span></div>`).join('')}</div>
+  <p class="mut">Acknowledgement rate for one client over five quarters. The decline starts four quarters before renewal — long before anyone raises a complaint. For a layer with no UI, this is the closest available substitute for engagement, and I would make it the health metric customer success actually watches.</p>`;
+}
+
+/* ============ governance ============ */
+function govInit(){$('#role').innerHTML=Object.keys(roles).map(r=>`<option>${E(r)}</option>`).join('')}
+function gov(){
+ const r=$('#role').value,R=roles[r];
+ $('#roleWhy').textContent=R.why;
+ $('#gvT tbody').innerHTML=fields.map(([f,cls])=>{
+  const a=R.acc[cls];
+  const k=a==='None'?'bad':/^(Full|Read)/.test(a)?'ok':'warn';
+  return `<tr><td><code>${E(f)}</code></td><td>${pill(cls,cls==='Direct'?'bad':cls==='Limited'?'warn':'n',true)}</td><td>${pill(a,k)}</td><td class="sm mut">${cls==='Direct'?'45 CFR 164.514 identifiers':cls==='Limited'?'Limited data set':cls==='Financial'?'Contractual, not PHI':'Not identifying'}</td></tr>`;
+ }).join('');
+ const base=[
+  ['09:02','voice-agent-07','read patient.mrn (scoped)','CLM-104091','Payer call — claim reprocess'],
+  ['09:02','voice-agent-07','read coverage.member_id (scoped)','CLM-104091','Payer call — identity verification'],
+  ['09:06','voice-agent-07','write call.transcript (redacted)','CLM-104091','Outcome capture'],
+  ['09:15','j.ortiz · denial analyst','query denial where carc=CO-197','St. Vale, 214 rows','Signal review'],
+  ['09:31','contract-monitor','quarantine batch','Epic Clarity · Harbor Grace','Schema contract breach'],
+  ['10:08','m.chen · data engineer','read patient.mrn (tokenised)','Crestview mapping','Mapping QA — break-glass not required'],
+  ['10:44','cs-dashboard','read aggregate only','All clients','Weekly health review']
+ ];
+ const log=I()?[['now','contract-monitor','hold signals + agent queues',I().t,'Automatic trust gate'],...base]:base;
+ $('#gvLog').innerHTML=log.map(l=>`<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13px"><div class="between"><code>${E(l[1])}</code><span class="mut">${E(l[0])}</span></div><div style="margin-top:3px">${E(l[2])}</div><div class="mut">${E(l[3])} · ${E(l[4])}</div></div>`).join('');
+ $('#gvCtl').innerHTML=controls.map(([t,d,s])=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div class="between"><b style="font-size:14px">${E(t)}</b>${pill(s==='ok'?'In place':'Open',s==='ok'?'ok':'warn')}</div><div class="mut sm" style="margin-top:3px">${E(d)}</div></div>`).join('');
+}
+
+/* ============ economics ============ */
+const invest=[
+ ['Trust gate','Holds signals and agent actions downstream of a breaching feed.',6,1840000,'1.2 mo','Agents act on stale data; one bad payer call per week at current volume.'],
+ ['Absence detection on 835','Alerts when an expected remit cycle does not arrive at all.',2,620000,'0.7 mo','Silent missing remits — the breach that stayed open 44 hours.'],
+ ['Epic mapping template','Reusable field mapping for Clarity extracts.',12,940000,'4.1 mo','Every Epic client costs 34 engineer-days instead of 14.'],
+ ['Idempotent loads','Deduplicate on claim control number at ingestion.',4,310000,'2.9 mo','Duplicate batches produce false 2x trend spikes.'],
+ ['Payer master service','One payer identity across clients, plans and portals.',9,1120000,'3.4 mo','Payer-level benchmarking stays unreliable; drift detection is noisy.'],
+ ['Outcome feedback loop','Write recovery outcomes back as training signal for routing.',11,2260000,'2.1 mo','Channel routing stays static and never learns which claims need a call.'],
+ ['276/277 fallback','Replace portal scraping with standard transactions where supported.',8,480000,'6.8 mo','Portal automation keeps breaking on every payer UI change.'],
+ ['Pre-submission auth check','Check auth status before the claim goes out.',7,3100000,'0.9 mo','CO-197 stays the largest preventable denial class.']
+];
+function econ(){
+ const recovered=2840000,cost=238000;
+ $('#ecKpi').innerHTML=[
+  ['Cost to collect','3.2%','of recovered dollars'],
+  ['Industry benchmark','5.8%','typical outsourced RCM'],
+  ['Recovered (quarter)',usdk(recovered),'across five clients'],
+  ['Cost to serve',usdk(cost),'fully loaded'],
+  ['Autonomous share','71%','actions with no human'],
+  ['Cost per claim','$4.18','blended across channels']
+ ].map(([l,v,s])=>`<div class="card kpi"><b>${E(v)}</b><span>${E(l)}</span><span class="mut" style="font-size:12px;margin-top:3px">${E(s)}</span></div>`).join('');
+ const mx=Math.max(...channels.map(c=>c.cost+c.min*0.63));
+ $('#ecChan').innerHTML=channels.map(c=>{
+  const full=c.cost+c.min*0.63;
+  return `<div style="margin:11px 0"><div class="between" style="margin-bottom:4px"><span style="font-size:14px">${E(c.n)}</span><b style="font-size:13.5px;font-variant-numeric:tabular-nums">$${full.toFixed(2)}</b></div>${bar(full/mx*100,full>12?'var(--s2)':'var(--s1)')}</div>`;
+ }).join('')+'<p class="mut" style="margin-top:12px">Every claim moved from the human specialist to an automated channel saves roughly $20. The constraint is not cost — it is knowing which claims can safely move.</p>';
+ const marg=[['Agent compute & vendor minutes',18,'var(--s1)'],['Human review time',34,'var(--s3)'],['Platform & data infrastructure',21,'var(--s4)'],['Contribution margin',27,'var(--s6)']];
+ $('#ecMargin').innerHTML=`<div style="display:flex;height:36px;border-radius:var(--r);overflow:hidden;gap:2px">${marg.map(([l,v,c])=>`<div style="width:${v}%;background:${c}" title="${E(l)}: $${v}"></div>`).join('')}</div>
+  <div class="legend">${marg.map(([l,v,c])=>`<span><i class="swatch" style="background:${c}"></i>${E(l)} — $${v}</span>`).join('')}</div>
+  <p class="mut">Human review is the largest line. It falls only when the platform can tell which claims are safe to automate — which is the same capability the trust gate provides.</p>`;
+ $('#ecT tbody').innerHTML=invest.slice().sort((a,b)=>parseFloat(a[4])-parseFloat(b[4])).map(r=>`<tr><td><b>${E(r[0])}</b></td><td class="sm">${E(r[1])}</td><td class="num">${r[2]}</td><td class="num">${usdk(r[3])}</td><td class="num"><b>${E(r[4])}</b></td><td class="sm mut">${E(r[5])}</td></tr>`).join('');
+}
+
+/* ============ roadmap ============ */
+const road=[
+ ['Now — next 2 quarters',[
+  ['Trust gate and contract enforcement','Every feed gets a contract; breaches hold signals and agent actions automatically.','The failure mode that scales worst is silent bad data. Nothing else on this list is safe without it.'],
+  ['Pre-submission auth check','Check auth before submission rather than appealing after denial.','Largest preventable denial class and the fastest payback on the list.'],
+  ['Absence detection','Alert when an expected file does not arrive at all.','Cheapest item here and it closes the longest-lived incident class we have.']
+ ]],
+ ['Next — quarters 3 and 4',[
+  ['Epic mapping template','Reusable Clarity mapping, versioned per Epic release.','Three Epic clients today and the pipeline is Epic-weighted. This is where onboarding time actually goes.'],
+  ['Payer master service','One payer identity across clients, plans and portals.','Payer-level intelligence is only as good as payer identity, and drift detection depends on it.'],
+  ['Outcome feedback loop','Recovery outcomes become routing signal.','Turns the agent layer from static rules into something that improves with volume.']
+ ]],
+ ['Later — deliberately deferred',[
+  ['Cross-client benchmarking','De-identified comparisons across health systems.','Commercially attractive, but it needs an expert-determination opinion first. Shipping it early is a governance risk disguised as a feature.'],
+  ['276/277 replacing portal automation','Standard transactions instead of scraping.','Right answer eventually; payer coverage is not there yet, so the payback is six months out.'],
+  ['Self-serve connector config','Clients configure their own mappings.','Premature. We do not yet understand our own mapping patterns well enough to let clients author them.']
+ ]]
+];
+const decisions=[
+ ['Hold signals from breaching feeds, by default','Engineering wanted a warning banner instead, which is cheaper and keeps the dashboard full.','A banner puts the judgement on the client. If we are not confident enough to act on a number, we should not be asking them to. We hold, and we say why.','Fewer signals during an incident, and that is the point.'],
+ ['Build the Epic template before Harbor Grace goes live','Sales promised four weeks. Hand-mapping would hit the date.','The second and third Epic clients are already in the pipeline. Paying 12 days once beats paying 20 days three times, and a rushed mapping is also how you get the schema drift incident.','One client goes live two weeks late. I would make that call and own it with sales.'],
+ ['Voice AI stays at level 3 autonomy with a hard pre-call gate','The gate blocks a few hundred calls a month that would probably have been fine.','A call cannot be unmade. The asymmetry between a missed recovery and a wrong statement to a payer is not close.','Lower call volume, materially lower tail risk.'],
+ ['Do not ship cross-client benchmarking yet','It is the most requested thing in every QBR.','De-identification here needs an expert determination, not a judgement call by the team that wants to ship it.','We lose a sales talking point for two quarters.'],
+ ['Measure time-to-first-trusted-insight, not pipeline uptime','Uptime is easier to instrument and always looks good.','Uptime can be 99.9% while a client waits eleven weeks for anything useful. The north star has to be the thing the client actually experiences.','Harder to measure, and it makes us look worse in month one.']
+];
+const tree=[
+ ['Days to first trusted insight','north star',0],
+ ['Days to connect',"security review + credentials + first extract",1],
+ ['Days to map',"fields auto-mapped ÷ total fields; template coverage",1],
+ ['Days to reconcile',"entities reconciling ÷ 11; variance vs source totals",1],
+ ['Days to first passing signal',"contract pass rate; signal precision at z=2.5",1],
+ ['— Feed contract pass rate','% of feeds inside SLA and completeness floor',2],
+ ['— Mapping template coverage','% of new-client fields covered by an existing template',2],
+ ['— Signal precision','1 − (false alerts ÷ alerts shown), measured on client feedback',2],
+ ['— Agent reversal rate','reversed actions ÷ total actions',2]
+];
+const questions=[
+ 'Which failure mode has actually cost a client relationship — a late feed, a wrong number, or an agent action that should not have happened? The sequencing above assumes the third, and I would want to check that against real incidents.',
+ 'How much of onboarding time is genuinely engineering versus waiting on the client? If it is mostly waiting, the template is worth less than this prototype implies and the lever is elsewhere.',
+ 'What does the engineering team currently do when a feed breaks — and does product hear about it? The gate only works if the incident is a product event rather than an on-call page.',
+ 'Is payer identity already solved internally? The payer master assumption is the one I am least confident in from the outside.',
+ 'Which clients consume the layer directly versus through your UI? The adoption metrics only make sense once that split is clear.'
+];
+function roadV(){
+ $('#rdCols').innerHTML=road.map(([t,items],i)=>`<div class="card${i===0?' tint':''}"><h3>${E(t)}</h3>${items.map(([n,w,y])=>`<div style="padding:12px 0;border-bottom:1px solid ${i===0?'#bfe9ca':'var(--line)'}"><b style="font-size:14.5px;color:var(--head)">${E(n)}</b><div class="sm" style="margin:4px 0;color:var(--n600)">${E(w)}</div><div class="sm mut"><b>Why:</b> ${E(y)}</div></div>`).join('')}</div>`).join('');
+ $('#dec').innerHTML=decisions.map(([d,t,r,c])=>`<details style="padding:11px 0;border-bottom:1px solid var(--line)"><summary style="cursor:pointer;font-weight:500;color:var(--head);font-size:14.5px">${E(d)}</summary><div class="sm" style="margin-top:9px"><p style="margin:5px 0"><b>Tension:</b> ${E(t)}</p><p style="margin:5px 0"><b>Call:</b> ${E(r)}</p><p style="margin:5px 0"><b>Cost:</b> ${E(c)}</p></div></details>`).join('');
+ $('#tree').innerHTML=tree.map(([n,d,lvl])=>`<div style="padding:8px 0 8px ${lvl*18}px;border-bottom:1px solid var(--line)"><b style="font-size:${lvl===0?'15px':'14px'};color:${lvl===0?'var(--head)':'var(--n600)'}">${E(n)}</b><div class="mut sm">${E(d)}</div></div>`).join('');
+ $('#rdQ').innerHTML='<p class="sm" style="color:var(--n600)">This is built from the outside, so the most useful part of it is probably where it is wrong. These are the five things I would want to test first:</p>'+questions.map((q,i)=>`<div style="padding:9px 0;border-bottom:1px solid #bfe9ca;font-size:14px"><b style="color:var(--head)">${i+1}.</b> ${E(q)}</div>`).join('');
+}
+</script>
+<script>
+"use strict";
+/* ============ simulation ============ */
+const UP=[
+ ['gate','Trust gate',6,'Agents skip claims whose feed is breaching its contract.'],
+ ['absence','Absence detection',2,'Alerts when an expected file never arrives.'],
+ ['schema','Schema contracts',5,'Schema drift is quarantined at landing, automatically.'],
+ ['dedupe','Idempotent loads',4,'Duplicate batches are absorbed instead of doubling trends.'],
+ ['epic','Epic mapping template',5,'Epic clients onboard roughly twice as fast.'],
+ ['payerm','Payer master service',4,'+8% success on every recovery action.'],
+ ['loop','Outcome feedback loop',6,'Routing learns which channel actually resolves each claim.'],
+ ['auth','Pre-submission auth check',7,'Prevents most CO-197 denials instead of appealing them.']
+];
+const CARDS={
+ 3:{q:'Sales promised Harbor Grace a four-week go-live. There is no Epic mapping template yet.',o:[
+  ['Hand-map Harbor Grace now',g=>{gprog(g,'hg',45);g.trust-=7;return'Harbor Grace moves ahead. The rushed mapping produces errors you will pay for later. Trust −7.'}],
+  ['Build the template first, reset the date',g=>{g.up.add('epic');g.xp+=45;return'Template built. Every Epic client is faster from here. +45 XP for platform thinking.'}],
+  ['Ship partial data behind a freshness banner',g=>{gprog(g,'hg',22);g.xp+=10;return'Harbor Grace sees partial data, labelled honestly. A reasonable middle.'}]]},
+ 6:{q:'The CFO wants six more human specialists. Engineering wants the same budget for agent capacity.',o:[
+  ['Hire the specialists',g=>{g.opsCap+=4;g.cost+=180000;return'Capacity up now, cost to collect up permanently. +4 agent capacity.'}],
+  ['Invest in agent capacity',g=>{g.opsCap+=2;g.xp+=35;g.up.add('loop');return'Slower this quarter, structurally cheaper after. Outcome loop shipped. +35 XP.'}],
+  ['Split the difference',g=>{g.opsCap+=3;g.cost+=90000;g.xp+=10;return'Half of each. Defensible, and nobody is thrilled.'}]]},
+ 9:{q:'A client reports an alert that was wrong. The underlying feed had been breaching for two days.',o:[
+  ['Apologise and ship the trust gate',g=>{g.up.add('gate');g.trust+=6;g.xp+=40;return'The gate goes in. Trust recovers and the failure class is closed. +40 XP.'}],
+  ['Tune the threshold upward',g=>{g.trust-=4;return'Fewer alerts overall, including the good ones. The root cause is untouched. Trust −4.'}],
+  ['Add a freshness banner to alerts',g=>{g.up.add('banner');g.trust+=2;return'The client sees staleness, but still has to judge it themselves. Trust +2.'}]]}
+};
+const LV=[[0,'Analyst'],[160,'Product Manager'],[420,'Senior PM'],[780,'Lead PM'],[1150,'Head of Data Platform']];
+let G=null;
+function gprog(g,id,n){const c=g.cl.find(x=>x.id===id);if(!c||c.prog>=100)return;c.prog=Math.min(100,c.prog+n);if(c.prog>=100){g.xp+=65;glog(`<b>${E(c.n)} is live.</b> Claims start flowing next week.`);toast(c.n+' is live (+65 XP)')}}
+function glog(h){G.log.unshift(`<p style="margin:5px 0;font-size:13.5px"><span class="mut">W${G.wk||0}</span> ${h}</p>`);G.log=G.log.slice(0,30)}
+function gach(k,t){if(G.ach.has(k))return;G.ach.add(k);G.xp+=50;toast('Achievement: '+t);glog('<b>Achievement:</b> '+E(t))}
+function glive(){return G.cl.filter(c=>c.prog>=100)}
+function newGame(){
+ rseed(Math.floor(Math.random()*2e9)+1);
+ G={wk:0,max:12,eng:0,ops:0,opsCap:9,cash:0,lost:0,cost:0,trust:100,xp:0,up:new Set(),claims:[],inc:[],log:[],card:null,cardRes:'',over:false,bad:0,acts:0,n:1,ach:new Set(),
+  cl:clients.map(c=>({id:c.id,n:c.n,ehr:c.ehr,prog:c.st===4?100:c.st*22}))};
+ glog('Quarter begins. Five health systems live, three onboarding. Advance a week to start.');
+ gdraw();
+}
+function gspawn(){
+ glive().forEach(cl=>{
+  const k=cl.id==='nh'?3:2;
+  for(let i=0;i<k;i++){
+   const code=codes[Math.floor(rnd()*codes.length)];
+   G.claims.push({id:'SIM-'+(9000+G.n++*7),cl:cl.id,cn:cl.n,p:payers[Math.floor(rnd()*payers.length)].n,code,src:code.src,deps:[...new Set(['835',code.src])],amt:Math.round(600+rnd()*11000),due:G.wk+2+Math.floor(rnd()*4),st:'open'});
+  }
+ });
+ if(rnd()<(G.up.has('schema')?0.18:0.34)){
+  const cl=glive()[Math.floor(rnd()*glive().length)];
+  const k=1+Math.floor(rnd()*5);
+  if(!G.inc.some(x=>x.c===cl.id))G.inc.push({id:G.n++,k,c:cl.id,cn:cl.n,src:incidents[k].f,age:0});
+ }
+}
+function gadvance(){
+ if(G.over){newGame();return}
+ if(G.card){toast('Make the decision first.');return}
+ G.wk++;
+ G.eng+=G.up.has('epic')?7:6;
+ G.ops=G.opsCap;
+ G.inc.forEach(i=>i.age++);
+ G.claims.filter(c=>c.st==='open'&&c.due<G.wk).forEach(c=>{c.st='missed';G.lost+=c.amt;glog(`<b style="color:var(--fail)">${E(c.id)} missed its filing deadline.</b> ${usd(c.amt)} written off.`)});
+ gspawn();
+ const t=G.inc.length?(G.up.has('banner')?1.5:3):0;
+ if(t){G.trust=Math.max(0,G.trust-t);}
+ if(CARDS[G.wk])G.card=G.wk;
+ if(G.wk>=G.max)gfinish();else gdraw();
+}
+function gwork(id){
+ const c=G.claims.find(x=>x.id===id);
+ if(!c||c.st!=='open')return;
+ if(G.ops<1){toast('No agent capacity left this week.');return}
+ G.ops--;G.acts++;
+ const bad=G.inc.some(i=>i.c===c.cl&&(c.deps||[c.src]).includes(i.src));
+ const bi=G.inc.find(i=>i.c===c.cl&&(c.deps||[c.src]).includes(i.src));
+ if(bad&&G.up.has('gate')){toast('Trust gate held this claim — its feed is breaching.');glog(`Gate held <b>${E(c.id)}</b>: ${E(fby(bi.src).n)} is breaching.`);G.ops++;return}
+ if(bad){G.bad++;G.trust=Math.max(0,G.trust-9);c.st='bad';glog(`<b style="color:var(--fail)">Agent acted on bad data</b> for ${E(c.id)}. The payer was called about a claim we could not verify. Trust −9.`);toast('Bad action: the feed was breaching');gdraw();return}
+ const base=c.code.win+(G.up.has('payerm')?0.08:0)+(G.up.has('loop')?0.06:0);
+ if(rnd()<base){c.st='won';G.cash+=c.amt;G.xp+=12;glog(`Recovered <b>${usd(c.amt)}</b> on ${E(c.id)} (${E(c.code.c)}).`)}
+ else{c.st='lost';G.xp+=3;glog(`${E(c.id)} did not resolve. Logged for appeal.`)}
+ if(G.cash>500000)gach('cash','Half a million recovered');
+ if(G.acts>=25&&G.bad===0)gach('clean','Twenty-five actions, none on bad data');
+ gdraw();
+}
+function gfix(iid){
+ const i=G.inc.find(x=>x.id===iid);if(!i)return;
+ if(G.eng<2){toast('Not enough engineering points.');return}
+ G.eng-=2;G.inc=G.inc.filter(x=>x.id!==iid);G.xp+=18;
+ glog(`Resolved the ${E(incidents[i.k].t.toLowerCase())} at ${E(i.cn)}.`);
+ if(!G.inc.length)gach('clear','All contracts green');
+ gdraw();
+}
+function gbuy(k){
+ const u=UP.find(x=>x[0]===k);
+ if(G.up.has(k)||G.eng<u[2]){if(G.eng<u[2])toast('Not enough engineering points.');return}
+ G.eng-=u[2];G.up.add(k);G.xp+=28;glog(`Shipped <b>${E(u[1])}</b>.`);
+ if(G.up.size>=5)gach('plat','Five platform investments shipped');
+ gdraw();
+}
+function gonb(id){
+ if(G.eng<2){toast('Not enough engineering points.');return}
+ const c=G.cl.find(x=>x.id===id);G.eng-=2;
+ gprog(G,id,c.ehr==='Epic'&&G.up.has('epic')?42:21);gdraw();
+}
+function gdecide(i){
+ const r=CARDS[G.card].o[i][1](G);G.cardRes=r;
+ glog('<b>Decision:</b> '+E(CARDS[G.card].o[i][0])+'. '+E(r));
+ G.card=null;G.trust=Math.max(0,Math.min(100,G.trust));gdraw();toast(r.slice(0,90));
+}
+function gscore(){return Math.round(G.cash/1000+G.trust*4+glive().length*55+G.xp/4-G.bad*55-G.lost/4000-G.cost/9000)}
+function gfinish(){
+ G.over=true;G.wk=G.max;
+ if(G.bad===0&&G.acts>0)gach('zero','Zero bad actions all quarter');
+ if(G.trust>=90)gach('trust','Trust keeper — 90+ at the close');
+ const s=gscore();
+ try{const b=JSON.parse(localStorage.getItem('dtl-scores')||'[]');b.push({s,d:new Date().toISOString().slice(0,10)});localStorage.setItem('dtl-scores',JSON.stringify(b.sort((a,b)=>b.s-a.s).slice(0,5)))}catch(e){}
+ gdraw();
+}
+function glvl(){let l=LV[0];LV.forEach(x=>{if(G.xp>=x[0])l=x});return l}
+function gdraw(){
+ const l=glvl(),nx=LV.find(x=>x[0]>G.xp);
+ $('#hud').innerHTML=`<div class="between"><div><b style="font-size:19px;color:var(--head)">Week ${G.wk} of ${G.max}</b> <span class="mut">· ${E(l[1])}</span></div>
+  <div class="row"><button class="pri sm" id="gAdv">${G.over?'Play again':G.wk===0?'Start the quarter':'Advance a week'}</button></div></div>
+  <div class="g3 sec">
+   ${[['Engineering',G.eng,'points this week'],['Agent capacity',G.ops+' / '+G.opsCap,'actions left'],['Recovered',usdk(G.cash),'this quarter'],['Client trust',G.trust,'out of 100'],['Bad actions',G.bad,'acted on breaching feeds'],['Score',gscore(),'at this point']]
+   .map(([a,b,c])=>`<div><b style="display:block;font-size:21px;color:${a==='Bad actions'&&G.bad?'var(--fail)':'var(--head)'};letter-spacing:-.02em">${E(b)}</b><span class="mut sm">${E(a)}</span></div>`).join('')}
+  </div>
+  <div class="sec"><div class="between" style="margin-bottom:5px"><span class="mut sm">${E(l[1])}${nx?' → '+E(nx[1]):' — top level'}</span><span class="mut sm">${G.xp} XP</span></div>${bar(nx?(G.xp-l[0])/(nx[0]-l[0])*100:100)}</div>`;
+
+ if(G.over){
+  let best=[];try{best=JSON.parse(localStorage.getItem('dtl-scores')||'[]')}catch(e){}
+  $('#gMain').innerHTML=`<h3>Quarter closed</h3>
+   <div class="g3 sec">${[['Final score',gscore()],['Recovered',usdk(G.cash)],['Trust',G.trust],['Clients live',glive().length],['Bad actions',G.bad],['Missed deadlines',usdk(G.lost)]].map(([a,b])=>`<div><b style="display:block;font-size:22px;color:var(--head)">${E(b)}</b><span class="mut sm">${E(a)}</span></div>`).join('')}</div>
+   <p class="sec">${G.bad===0?'You never let an agent act on a breaching feed. That is the whole point of the trust layer — and it costs you some recoveries in the short run.':`${G.bad} action${G.bad>1?'s were':' was'} taken on data that was failing its contract. Each one is a payer contacted about something we could not actually verify.`}</p>
+   ${best.length?`<div class="sec"><h4>Best scores on this device</h4>${best.map((b,i)=>`<div class="between" style="padding:6px 0;border-bottom:1px solid var(--line);font-size:14px"><span>${i+1}. ${b.s}</span><span class="mut">${E(b.d)}</span></div>`).join('')}</div>`:''}`;
+  $('#gSide').innerHTML='<h3>Shipped</h3>'+(G.up.size?[...G.up].map(k=>{const u=UP.find(x=>x[0]===k);return`<div style="padding:7px 0;border-bottom:1px solid var(--line);font-size:14px">${E(u?u[1]:k)}</div>`}).join(''):'<p class="mut">Nothing shipped. The quarter was spent firefighting.</p>');
+ } else if(G.card){
+  const c=CARDS[G.card];
+  $('#gMain').innerHTML=`<div class="eyebrow">Stakeholder decision · week ${G.card}</div><h3>${E(c.q)}</h3>
+   <div class="sec">${c.o.map((o,i)=>`<button style="display:block;width:100%;text-align:left;margin-bottom:9px;white-space:normal;min-height:auto;padding:13px 15px" data-dec="${i}">${E(o[0])}</button>`).join('')}</div>`;
+  $('#gSide').innerHTML='<h3>Why this matters</h3><p class="sm mut">Decisions like this are most of the job. Each option is defensible; they differ in what you are willing to pay later.</p>';
+ } else {
+  const open=G.claims.filter(c=>c.st==='open');
+  $('#gMain').innerHTML=`<div class="between"><h3 style="margin:0">Claim queue</h3><span class="mut sm">${open.length} open · ${G.ops} capacity left</span></div>
+   ${G.inc.length?`<div class="sec">${G.inc.map(i=>`<div class="card" style="border-color:#eab3b0;background:var(--failbg);margin-bottom:9px"><div class="between"><b style="font-size:14.5px">${E(incidents[i.k].t)}</b>${pill('open '+i.age+'w','bad')}</div><div class="mut sm" style="margin:4px 0 8px">${E(i.cn)} · ${E(fby(i.src).n)}</div><button class="sm" data-fix="${i.id}" ${G.wk===0?'disabled':''}>Fix — 2 eng points</button></div>`).join('')}</div>`:''}
+   <div class="scroll sec"><table><thead><tr><th>Claim</th><th>Client</th><th>Denial</th><th class="num">Billed</th><th class="num">Due wk</th><th></th></tr></thead><tbody>
+   ${open.length?open.slice(0,12).map(c=>{const bad=G.inc.some(i=>i.c===c.cl&&(c.deps||[c.src]).includes(i.src));
+    return `<tr><td><code>${E(c.id)}</code>${bad?' '+pill('feed breaching','bad',true):''}</td><td class="sm">${E(c.cn)}</td><td class="sm"><b>${E(c.code.c)}</b></td><td class="num">${usd(c.amt)}</td><td class="num">${c.due<=G.wk+1?`<b style="color:var(--fail)">${c.due}</b>`:c.due}</td><td><button class="sm" data-gw="${c.id}" ${G.wk===0||G.ops<1?'disabled':''}>Work</button></td></tr>`}).join('')
+   :'<tr><td colspan="6" class="mut">No open claims. Advance a week.</td></tr>'}</tbody></table></div>`;
+  $('#gSide').innerHTML=`<h3>Platform investments</h3><p class="sm mut">Spend engineering points on things that stop problems recurring, or on fixing today's incident. You will not have enough for both.</p>
+   <div class="sec">${UP.map(([k,n,c,d])=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div class="between"><b style="font-size:14px">${E(n)}</b>${G.up.has(k)?pill('shipped','ok',true):`<button class="sm" data-buy="${k}" ${G.eng<c||G.wk===0?'disabled':''}>${c} pts</button>`}</div><div class="mut sm" style="margin-top:3px">${E(d)}</div></div>`).join('')}</div>
+   <h3 class="sec">Onboarding</h3>
+   ${G.cl.filter(c=>c.prog<100).map(c=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div class="between"><b style="font-size:14px">${E(c.n)}</b><button class="sm" data-onb="${c.id}" ${G.eng<2||G.wk===0?'disabled':''}>2 pts</button></div>${bar(c.prog)}<span class="mut sm">${c.prog}% · ${E(c.ehr)}</span></div>`).join('')||'<p class="mut sm">Every client is live.</p>'}`;
+ }
+ $('#gLog').innerHTML='<h4>Activity</h4>'+(G.log.join('')||'<p class="mut">Nothing yet.</p>');
+}
+
+/* ============ boot ============ */
+function renderAll(){
+ overview();onboard();connect();contracts();model();lineage();intel();denials();payerV();recover();ledger();usageV();gov();econ();roadV();
+}
+function boot(){
+ buildNav();renderScenario();
+ $('#mapSrc').innerHTML=Object.keys(maps).map(k=>`<option>${E(k)}</option>`).join('');
+ govInit();voiceInit();newGame();renderAll();route();
+ window.addEventListener('hashchange',route);
+
+ $('#inc').addEventListener('change',e=>{INC=+e.target.value;renderAll();voicePre();toast(INC?'Scenario: '+incidents[INC].t:'All feeds healthy')});
+ $('#scenBtn').addEventListener('click',()=>{INC=INC?0:1;$('#inc').value=INC;renderAll();voicePre();location.hash='#overview'});
+ $('#tmplN').addEventListener('input',onboard);
+ $('#cnFilter').addEventListener('change',connect);
+ $('#fdGrid').addEventListener('click',e=>{const c=e.target.closest('[data-feed]');if(c){selFeed=c.dataset.feed;contracts()}});
+ $('#fdGrid').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const c=e.target.closest('[data-feed]');if(c){e.preventDefault();selFeed=c.dataset.feed;contracts()}}});
+ $('#mapSrc').addEventListener('change',model);$('#phiOnly').addEventListener('change',model);
+ $('#lnPick').addEventListener('change',lineage);
+ $('#lnReplay').addEventListener('click',replay);
+ ['#z','#gate','#minUsd'].forEach(s=>$(s).addEventListener('input',intel));
+ $('#sgT').addEventListener('click',e=>{const r=e.target.closest('[data-sig]');if(r){selSig=+r.dataset.sig;intel()}});
+ $('#sgT').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('[data-sig]');if(r){selSig=+r.dataset.sig;intel()}}});
+ $('#dnBy').addEventListener('change',()=>{dnSel=null;denials()});
+ $('#dnPrev').addEventListener('change',()=>{dnSel=null;denials()});
+ $('#dnClusters').addEventListener('click',e=>{const c=e.target.closest('[data-cl]');if(c){dnSel=c.dataset.cl;denials()}});
+ $('#rcF').addEventListener('change',recover);$('#rcGate').addEventListener('change',recover);
+ $('#rcRun').addEventListener('click',()=>{
+  const g=$('#rcGate').checked;let n=0,w=0;
+  claims.filter(c=>c.st==='Queued').slice(0,40).forEach(c=>{
+   if(g&&held(c))return;
+   n++;if(rnd()<c.code.win){c.st='Recovered';w+=c.amt}else c.st='Pending payer';
+  });
+  recover();overview();
+  toast(n?`${n} claims worked · ${usdk(w)} recovered`:'Everything actionable is held by the gate');
+ });
+ $('#rcT').addEventListener('click',e=>{const b=e.target.closest('[data-work]');if(b){const c=claims.find(x=>x.id===b.dataset.work);if(c){c.st=rnd()<c.code.win?'Recovered':'Pending payer';recover();overview();toast(c.st==='Recovered'?'Recovered '+usd(c.amt):'Routed — awaiting payer')}}});
+ $('#vcPick').addEventListener('change',voicePre);
+ $('#vcRun').addEventListener('click',voiceRun);
+ $('#vcStop').addEventListener('click',()=>{clearInterval(vcT);voicePre()});
+ $('#lgF').addEventListener('change',ledger);
+ $('#role').addEventListener('change',gov);
+ document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='gAdv')gadvance();
+  else if(t.dataset.gw)gwork(t.dataset.gw);
+  else if(t.dataset.fix)gfix(+t.dataset.fix);
+  else if(t.dataset.buy)gbuy(t.dataset.buy);
+  else if(t.dataset.onb)gonb(t.dataset.onb);
+  else if(t.dataset.dec!==undefined&&G&&G.card)gdecide(+t.dataset.dec);
+ });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 </script>
 </body></html>
